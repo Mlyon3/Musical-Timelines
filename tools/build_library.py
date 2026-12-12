@@ -107,3 +107,7 @@ cat = dict(version="library-1", composers=[dict(id=i, name=n, fullName=f) for i,
 (ROOT / "site/catalog-library.js").write_text("window.CATALOG_LIB=" + json.dumps(cat, ensure_ascii=False, separators=(",", ":")) + ";\n")
 music = [x for x in works if x.get("kind") != "event"]
 print(f"{len(music)} works, {len(EVENTS)} moments written")
+
+# Keep the manually curated track IDs separate from the automatic candidate search.
+import subprocess
+subprocess.run([sys.executable, str(ROOT / 'tools/add_symphonies.py'), '--refresh'], check=True)

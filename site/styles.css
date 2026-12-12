@@ -77,16 +77,9 @@ label select,label input{display:block;margin-top:5px}
 details summary{cursor:pointer;color:var(--soft)}
 
 .scorecard{background:linear-gradient(160deg,#20323f,#172632);border:1px solid var(--gold);border-radius:12px;padding:22px;margin:18px 0 20px;outline:none}
-.score-big{font:clamp(44px,9vw,64px)/1 Georgia,serif;color:var(--gold)}
-.score-big small{font-size:.4em;color:var(--muted)}
-.rating{font:22px Georgia,serif;margin:6px 0 2px}
-.squares{font-size:26px;letter-spacing:4px;margin:12px 0 4px}
 .sub{font-size:13px;color:var(--muted);margin:0}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px}
 .vs{margin-top:12px;padding:10px 12px;border-radius:8px;background:#0e1820;font-size:14px}
-.timeline{width:100%;height:auto;margin-top:18px;overflow:visible}
-.timeline text{font:12px system-ui,sans-serif;fill:var(--muted)}
-.timeline .yr{font:600 11px system-ui,sans-serif;fill:var(--ink)}
 
 .footer-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
 #notice{font-size:13px;color:var(--gold);min-height:1em}
@@ -124,12 +117,6 @@ dialog input{width:100%}
 .outcome{font:600 17px system-ui,sans-serif;margin:12px 0 0;color:var(--soft)}
 .outcome.exact{color:var(--good)}
 .outcome.near{color:var(--near)}
-.compare{margin-top:18px;border-top:1px solid var(--line);padding-top:12px}
-.compare svg{display:block;width:100%;max-width:400px;margin:0 auto;height:auto}
-.compare text{font:12px system-ui,sans-serif;fill:var(--muted)}
-.compare .cmp-h{font:600 13px system-ui,sans-serif;fill:var(--ink)}
-.compare .cmp-l{font:600 14px Georgia,serif;fill:var(--ink)}
-.compare .sub{text-align:center;margin-top:4px}
 
 /* set builder */
 #builder h1{margin-bottom:10px}
@@ -149,3 +136,29 @@ dialog input{width:100%}
 .ja{font-family:"Hiragino Mincho ProN","Yu Mincho",serif;color:var(--soft)}
 .desc .ja{font-size:15px;margin-top:4px}
 .story.ja{font-size:15px;margin-top:-4px}
+#guess-switch{display:flex;align-items:center;gap:8px;margin:0 0 16px;cursor:pointer}
+#guess-on{margin:0;accent-color:var(--gold);width:17px;height:17px}
+.composer-pick{margin-top:10px;max-width:100%;font-size:16px}
+.rating{font:clamp(23px,4vw,33px)/1.2 Georgia,serif;color:var(--gold2);margin:5px 0 7px}
+.identified{color:var(--good);margin:6px 0}
+.chron-head,.chron-item{display:grid;grid-template-columns:54px minmax(0,1fr) 113px 38px;align-items:center;gap:10px}
+.chron-head{color:var(--muted);font-size:12px;margin:20px 0 7px}
+.chron-head span:first-child{grid-column:span 2}
+.chron-head span:last-child,.placement{text-align:right}
+.chron-item{padding:10px 0;border-top:1px solid var(--line)}
+.chron-date{font:18px Georgia,serif;color:var(--gold)}
+.chron-item small,.chron-work span{display:block;font:13px/1.4 system-ui;color:var(--muted)}
+.chron-work{font-size:15px;overflow-wrap:anywhere}
+.placement{font-size:13px;color:var(--soft)}
+.chron-item .right{color:var(--good)}
+.placement.close{color:var(--near)}
+.chron-item .play{width:36px;height:36px;font-size:13px}
+.chron-item .play svg{width:38px;height:38px}
+@media(max-width:540px){
+  .scorecard{padding:14px}
+  .chron-head,.chron-item{grid-template-columns:40px minmax(0,1fr) 70px 36px;gap:6px}
+  .chron-head span:last-child{grid-column:span 2;text-align:left}
+  .chron-work{font-size:14px}
+  .chron-date{font-size:16px}
+  .placement{font-size:12px}
+}

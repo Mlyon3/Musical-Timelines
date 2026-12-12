@@ -16,7 +16,7 @@ const letter = (d, id) => String.fromCharCode(65 + d.initialOrder.indexOf(id));
 const composerOf = id => libCatalog.composers.find(c => c.id === id) || catalog.composers.find(c => c.id === id);
 const workOf = e => e._cat.works.find(w => w.id === e.workId);
 const isEvent = e => e.provider === 'event';
-const COLORS = { beethoven: '#8fb8de', brahms: '#e5c382', schubert: '#c9a0e6', mendelssohn: '#6fd0c8', schumann: '#f2a283', dvorak: '#e58fb4', event: '#d8d2c4' };
+
 const NUMBER_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
 const totalPairs = n => n * (n - 1) / 2;
 const musicIds = d => resolveExcerpts(catOf(d), d).filter(e => !isEvent(e)).map(e => e.id);
@@ -132,14 +132,14 @@ const audios = new Map();
 let playing = null, raf = 0;
 function audioFor(e) {
   let a = audios.get(e.id);
-  if (!a) { a = new Audio(); a.preload = 'none'; a.src = e.audioPath; audios.set(e.id, a); }
+  if (!a) { a = new Audio(); a.preload = 'none'; if (e.audioPath) a.src = e.audioPath; audios.set(e.id, a); }
   return a;
 }
 // Apple preview URLs can change; refresh from the iTunes lookup API once per session.
 const appleFresh = new Map();
 async function refreshApple(e, a) {
   if (e.provider !== 'apple' || appleFresh.has(e.id)) return;
-  appleFresh.set(e.id, true);
+
   try {
     // Ask the player's own Apple store first (e.g. Japan), then the US; keep the saved link if both fail.
     const region = ((navigator.languages || [navigator.language]).map(l => (l.split('-')[1] || '')).find(r => /^[A-Za-z]{2}$/.test(r)) || '').toUpperCase();
@@ -148,7 +148,7 @@ async function refreshApple(e, a) {
       try {
         const r = await fetch('https://itunes.apple.com/lookup?country=' + country + '&id=' + e.appleId, { signal: ctl.signal });
         const url = (await r.json()).results?.[0]?.previewUrl;
-        if (url) { if (url !== a.src) a.src = url; break; }
+        if (url) { appleFresh.set(e.id, true); if (url !== a.src) a.src = url; break; }
       } catch {} finally { clearTimeout(t); }
     }
   } catch {}
@@ -165,12 +165,13 @@ async function toggle(id) {
   const e = allExcerpts.find(x => x.id === id);
   const a = audioFor(e);
   if (e.provider === 'apple' && !appleFresh.has(e.id)) { playing = { id, loading: true }; paintPlayers(); await refreshApple(e, a); if (!playing || playing.id !== id) return; }
-  const me = playing = { id, start: e.excerptStart, loading: true };
+  const me = playing = { id, start: e.provider === 'apple' ? 0 : e.excerptStart, loading: true };
   paintPlayers();
   try {
+    if (!a.src) throw Error('No preview available');
     if (a.readyState < 1) await new Promise((res, rej) => { a.onloadedmetadata = res; a.onerror = rej; a.load(); });
     if (playing !== me) return;
-    a.currentTime = e.excerptStart;
+    a.currentTime = me.start;
     a.volume = 1;
     await a.play();
     if (playing !== me) { a.pause(); return; }
@@ -195,6 +196,7 @@ async function toggle(id) {
     tick();
   } catch {
     if (playing !== me) return;
+    appleFresh.delete(id);
     playing = null;
     paintPlayers();
     $('notice').textContent = 'That recording could not start — check your connection and try again.';
@@ -203,8 +205,7 @@ async function toggle(id) {
 function finish(me) { markHeard(me.id); stop(); }
 const RING = 2 * Math.PI * 25;
 function paintRing(id, f) {
-  const c = document.querySelector('[data-play="' + id + '"] .bar');
-  if (c) c.style.strokeDashoffset = String(RING * (1 - Math.min(1, f)));
+  for (const c of document.querySelectorAll('[data-play="' + id + '"] .bar')) c.style.strokeDashoffset = String(RING * (1 - Math.min(1, f)));
 }
 function paintPlayers() {
   document.querySelectorAll('[data-play]').forEach(b => {
@@ -237,9 +238,10 @@ function verdictFor(g, correct, id) {
   return { diff, guess: g.order.indexOf(id) + 1 };
 }
 function square(diff) { return diff === 0 ? '🟩' : diff === 1 ? '🟨' : '⬜'; }
-function rating(p, total = 15) {
-  const f = p / total;
-  return f === 1 ? 'Flawless chronology' : f >= 0.85 ? 'Seasoned listener' : f >= 0.66 ? 'Good ears' : f >= 0.46 ? 'Finding the thread' : 'Lost in time';
+function composerPicker(id, letter, options, selected) {
+  return '<select class="composer-pick" aria-label="Composer for excerpt ' + letter + '" data-guess="' + esc(id) + '">' +
+    '<option value="">Guess the composer…</option>' +
+    options.map(c => '<option value="' + esc(c.id) + '"' + (selected === c.id ? ' selected' : '') + '>' + esc(c.name) + '</option>').join('') + '</select>';
 }
 const playBtn = (id, label) =>
   '<button class="play" data-play="' + esc(id) + '" data-label="' + esc(label) + '" aria-label="Play ' + esc(label) + '">' +
@@ -265,6 +267,13 @@ function render() {
   $('c-change').hidden = !extras.builder;
   const n = d.initialOrder.length, total = totalPairs(n);
   const music = es.filter(e => !isEvent(e)), moments = es.length - music.length;
+
+  const options = [...new Set(music.map(e => workOf(e).composerId))].map(composerOf)
+    .sort((a, b) => a.name.localeCompare(b.name));
+  const guessing = options.length > 1 && g.guessOn;
+  $('guess-switch').hidden = g.submitted || options.length < 2;
+  $('guess-on').checked = !!guessing;
+  $('guess-on').onchange = () => { save({ ...game(), guessOn: $('guess-on').checked }); render(); };
 
   const orch = d.mode.kind === 'orchestral';
   if (custom) {
@@ -309,7 +318,8 @@ function render() {
   if (g.submitted) {
     const r = scoreOrder(g.order, correct);
     const first = extras.results[d.id];
-    const squares = correct.map(id => square(verdictFor(g, correct, id).diff)).join('');
+    const named = music.filter(e => g.guesses?.[e.id] === workOf(e).composerId).length;
+    const near = correct.filter(id => verdictFor(g, correct, id).diff === 1).length;
     let vs = '';
     if (ch && Number.isInteger(ch.score)) {
       const mine = first ? first.pairs : r.pairs, who = esc(ch.from || 'your friend');
@@ -317,13 +327,24 @@ function render() {
     }
     sc.hidden = false;
     sc.innerHTML =
-      '<div class="score-big">' + r.pairs + '<small> / ' + total + ' pairs in order</small></div>' +
-      '<div class="rating">' + rating(r.pairs, total) + '</div>' +
-      '<div class="squares" aria-label="Accuracy for each work in chronological order">' + squares + '</div>' +
-      '<p class="sub">' + r.exact + ' of ' + n + ' in exactly the right spot · 🟩 exact · 🟨 one off · ⬜ further' +
-      (first && (first.pairs !== r.pairs) ? ' · first try: ' + first.pairs + '/' + total : '') + '</p>' + vs +
-      timelineSvg(correct.map(id => ({ e: byId.get(id), w: workOf(byId.get(id)) })), d) +
-      compareSvg(g.order, correct, d) +
+      '<p class="kicker">Your timeline</p><div class="rating">' +
+      (r.exact === n ? 'All ' + n + ' in exactly the right place' :
+        r.exact + ' exact · ' + near + ' one place away') + '</div>' +
+      '<p class="sub">' + r.pairs + ' of ' + total + ' pairs in the right order' +
+      (first && first.pairs !== r.pairs ? ' · First try ' + first.pairs + '/' + total : '') + '</p>' +
+      (guessing ? '<p class="identified">' + named + ' of ' + music.length + ' composers identified</p>' : '') + vs +
+      '<div class="chronology"><div class="chron-head"><span>Earliest to latest</span><span>Your placement</span></div>' +
+      correct.map((id, i) => {
+        const e = byId.get(id), w = workOf(e), delta = g.order.indexOf(id) - i, dist = Math.abs(delta);
+        const status = !dist ? '✓ Exact' : dist + (dist === 1 ? ' place' : ' places') + (delta < 0 ? ' early' : ' late');
+        const who = isEvent(e) ? 'History' : composerOf(w.composerId).name;
+        const guess = guessing && !isEvent(e) && options.find(c => c.id === g.guesses?.[id]);
+        return '<div class="chron-item"><span class="chron-date">' + w.year + '<small>' + letter(d,id) + '</small></span>' +
+          '<div class="chron-work"><b>' + esc(who) + '</b><span>' + esc(w.title) + '</span>' +
+          (guess ? (guess.id === w.composerId ? '<small class="right">✓ Identified</small>' : '<small>You chose ' + esc(guess.name) + '</small>') : '') +
+          '</div><span class="placement ' + (!dist ? 'right' : dist === 1 ? 'close' : '') + '">' + status + '</span>' +
+          (isEvent(e) ? '<span></span>' : playBtn(id, who + ' · ' + w.title)) + '</div>';
+      }).join('') + '</div>' +
       '<div class="row"><button class="primary" id="share-result">Share my score</button>' +
       (isDaily ? '<button id="go-practice">Play a practice set</button>' : custom ? '<button id="next-custom">' + (extras.builder ? 'Another set, same settings →' : 'Build your own set →') + '</button>' : '<button id="next-practice">Next set →</button>') + '</div>';
     $('share-result').onclick = () => openShare(true);
@@ -359,6 +380,7 @@ function render() {
         '<button data-move="' + esc(id) + '" data-at="' + (i - 1) + '"' + (i === 0 ? ' disabled' : '') + ' aria-label="Move excerpt ' + L + ' earlier">↑ Earlier</button>' +
         '<button data-move="' + esc(id) + '" data-at="' + (i + 1) + '"' + (i === n - 1 ? ' disabled' : '') + ' aria-label="Move excerpt ' + L + ' later">↓ Later</button>' +
         '<button data-notes="' + esc(id) + '" aria-expanded="' + (!!note) + '">✎ Notes</button></div>' +
+        (guessing ? composerPicker(id, L, options, g.guesses?.[id]) : '') +
         '<textarea class="note" data-note="' + esc(id) + '" maxlength="500" placeholder="What do you hear? Youthful? Searching? Grand?" aria-label="Notes for excerpt ' + L + '"' + (note ? '' : ' hidden') + '>' + esc(note) + '</textarea></li>';
     }
     const v = verdictFor(g, correct, id);
@@ -387,7 +409,7 @@ function render() {
       '<a href="' + esc(e.licenseUrl) + '" target="_blank" rel="noopener">' + esc(e.license) + '</a></p><p>' + esc(e.modifications) + '</p>' +
       '<p><a href="' + esc(e.sourcePage) + '" target="_blank" rel="noopener">Recording source ↗</a> · <a href="' + esc(w.source) + '" target="_blank" rel="noopener">' + esc(w.sourceLabel || 'Work history') + ' ↗</a></p></details></li>');
   }).join('');
-  $('apple-credit').hidden = !es.some(e => e.provider === 'apple');
+  $('apple-credit').hidden = !g.submitted || !es.some(e => e.provider === 'apple');
 
   $('reveal').hidden = g.submitted;
   $('reveal').textContent = confirmReveal ? 'Reveal anyway' : 'Reveal the timeline';
@@ -401,47 +423,6 @@ function render() {
 }
 
 const ordinal = n => n + (['th', 'st', 'nd', 'rd'][n % 100 > 10 && n % 100 < 14 ? 0 : n % 10] || 'th');
-// "Your order" on the left, real order on the right; straight lines = right, crossings = swaps.
-function compareSvg(order, correct, d) {
-  const W = 360, top = 46, row = 34, lx = 110, rx = 250;
-  const col = diff => diff === 0 ? 'var(--good)' : diff === 1 ? 'var(--near)' : 'var(--far)';
-  const y = i => top + i * row;
-  const lines = order.map((id, i) => {
-    const j = correct.indexOf(id), diff = Math.abs(i - j), L = letter(d, id), c = col(diff);
-    return '<line x1="' + (lx + 16) + '" y1="' + y(i) + '" x2="' + (rx - 16) + '" y2="' + y(j) + '" stroke="' + c + '" stroke-width="' + (diff ? 2.5 : 3) + '" stroke-linecap="round"' + (diff > 1 ? ' stroke-dasharray="5 4"' : '') + '/>' +
-      '<circle cx="' + lx + '" cy="' + y(i) + '" r="14" fill="var(--panel2)" stroke="' + c + '" stroke-width="2"/><text class="cmp-l" x="' + lx + '" y="' + (y(i) + 5) + '" text-anchor="middle">' + L + '</text>' +
-      '<circle cx="' + rx + '" cy="' + y(j) + '" r="14" fill="var(--panel2)" stroke="' + c + '" stroke-width="2"/><text class="cmp-l" x="' + rx + '" y="' + (y(j) + 5) + '" text-anchor="middle">' + L + '</text>';
-  }).join('');
-  const nums = order.map((_, i) => '<text x="' + (lx - 34) + '" y="' + (y(i) + 4) + '" text-anchor="end">' + ordinal(i + 1) + '</text><text x="' + (rx + 34) + '" y="' + (y(i) + 4) + '">' + ordinal(i + 1) + '</text>').join('');
-  return '<div class="compare"><svg viewBox="0 0 ' + W + ' ' + (top + (order.length - 1) * row + 26) + '" role="img" aria-label="Your order compared with the real order">' +
-    '<text class="cmp-h" x="' + lx + '" y="18" text-anchor="middle">Your order</text><text class="cmp-h" x="' + rx + '" y="18" text-anchor="middle">Real order</text>' +
-    nums + lines + '</svg><p class="sub">Straight lines are right · crossing lines show what you swapped</p></div>';
-}
-function timelineSvg(items, d) {
-  const years = items.map(x => x.w.year);
-  const lo = Math.min(...years) - 2, hi = Math.max(...years) + 2;
-  const W = 760, x = y => 30 + (y - lo) / (hi - lo) * (W - 60);
-  const mixed = d.mode.kind !== 'composer';
-  const colors = d.mode.kind === 'custom' ? COLORS : {};
-  if (d.mode.kind !== 'custom') catalog.composers.forEach((c, i) => colors[c.id] = i ? 'var(--b)' : 'var(--a)');
-  const keyOf = (e, w) => isEvent(e) ? 'event' : w.composerId;
-  let lastX = -99, lift = 0;
-  const marks = items.map(({ e, w }) => {
-    const cx = x(w.year);
-    lift = cx - lastX < 34 ? (lift ? 0 : 1) : 0; lastX = cx;
-    const ty = lift ? 14 : 30, yy = lift ? 92 : 76;
-    const col = mixed ? colors[keyOf(e, w)] : 'var(--gold)';
-    return '<line x1="' + cx + '" x2="' + cx + '" y1="' + (ty + 6) + '" y2="52" stroke="' + col + '" stroke-opacity=".5"/>' +
-      '<circle cx="' + cx + '" cy="52" r="6" fill="' + col + '"/>' +
-      '<text x="' + cx + '" y="' + ty + '" text-anchor="middle" style="fill:' + col + ';font:600 14px Georgia,serif">' + letter(d, e.id) + '</text>' +
-      '<text class="yr" x="' + cx + '" y="' + yy + '" text-anchor="middle">' + w.year + '</text>';
-  }).join('');
-  const keys = [...new Set(items.map(({ e, w }) => keyOf(e, w)))].sort((a, b) => (a === 'event') - (b === 'event'));
-  const legend = mixed ? keys.map((k, i) => '<circle cx="' + (40 + i * 120) + '" cy="116" r="5" fill="' + colors[k] + '"/><text x="' + (52 + i * 120) + '" y="120">' + esc(k === 'event' ? 'History' : composerOf(k).name) + '</text>').join('') : '';
-  return '<svg class="timeline" viewBox="0 0 ' + W + ' ' + (mixed ? 128 : 100) + '" role="img" aria-label="Timeline from ' + Math.min(...years) + ' to ' + Math.max(...years) + '">' +
-    '<line x1="20" x2="' + (W - 20) + '" y1="52" y2="52" stroke="var(--line2)" stroke-width="2"/>' + marks + legend + '</svg>';
-}
-
 /* ---------- interactions ---------- */
 function move(id, at) {
   const g = game();
@@ -455,6 +436,10 @@ function move(id, at) {
   btn.focus();
 }
 function bindCards() {
+  document.querySelectorAll('[data-guess]').forEach(el => el.onchange = () => {
+    const g = game();
+    save({ ...g, guesses: { ...g.guesses, [el.dataset.guess]: el.value } });
+  });
   document.querySelectorAll('[data-play]').forEach(b => b.onclick = () => toggle(b.dataset.play));
   document.querySelectorAll('[data-move]').forEach(b => b.onclick = () => move(b.dataset.move, Number(b.dataset.at)));
   document.querySelectorAll('[data-notes]').forEach(b => b.onclick = () => {
@@ -676,7 +661,7 @@ function renderBuilder() {
   const ok = years >= draft.size;
   const momentsN = draft.size >= 10 ? 2 : 1;
   $('b-ensembles').innerHTML = ENSEMBLES.map(([v, l]) => chip('ensembles', v, l, draft.ensembles.includes(v))).join('');
-  $('b-composers').innerHTML = libCatalog.composers.map(c => chip('composers', c.id, c.name, draft.composers.includes(c.id))).join('');
+  $('b-composers').innerHTML = [...libCatalog.composers].sort((a,b) => a.name.localeCompare(b.name)).map(c => chip('composers', c.id, c.name, draft.composers.includes(c.id))).join('');
   $('b-size').innerHTML = [6, 10].map(n => chip('size', n, n + ' works', draft.size === n)).join('');
   $('b-moments').innerHTML = chip('moments', 'on', draft.moments ? 'On — add ' + momentsN + ' historical moment' + (momentsN > 1 ? 's' : '') : 'Off', draft.moments);
   $('b-status').className = 'b-status' + (ok ? '' : ' warn');
@@ -769,7 +754,7 @@ $('c-change').onclick = openBuilder;
 $('c-again').onclick = () => extras.builder ? buildAndPlay(extras.builder) : openBuilder();
 $('reveal').onclick = reveal;
 $('send-set').onclick = () => openShare(false);
-$('retry').onclick = () => { stop(); save({ ...freshGame(active.initialOrder), heard: game().heard }); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+$('retry').onclick = () => { stop(); save({ ...freshGame(active.initialOrder), guessOn: game().guessOn, heard: game().heard }); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
 $('open-help').onclick = () => $('help').showModal();
 $('open-stats').onclick = openStats;
 document.querySelectorAll('dialog').forEach(dl => dl.addEventListener('click', e => { if (e.target === dl) dl.close(); }));
