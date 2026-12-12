@@ -98,6 +98,11 @@ for ev in EVENTS:
                       titleJa=ev.get("title_ja"), storyJa=ev.get("what_ja"), catalogue="", chapter=""))
     excerpts.append(dict(id=ev["id"], version=1, workId=ev["id"], family="event", provider="event", subtitle="Historical moment"))
 
+genres = {w["id"]: w["genre"] for w in WORKS if w["genre"]}
+for work in works:
+    if work["id"] in genres:
+        work["genre"] = genres[work["id"]]
+
 cat = dict(version="library-1", composers=[dict(id=i, name=n, fullName=f) for i, n, f in COMPOSERS], works=works, excerpts=excerpts)
 (ROOT / "site/catalog-library.js").write_text("window.CATALOG_LIB=" + json.dumps(cat, ensure_ascii=False, separators=(",", ":")) + ";\n")
 music = [x for x in works if x.get("kind") != "event"]

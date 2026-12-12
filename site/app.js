@@ -31,7 +31,7 @@ try {
 } catch {}
 function validBuild(b) {
   if (!b || typeof b !== 'object') return undefined;
-  const ens = Array.isArray(b.ensembles) ? b.ensembles.filter(x => ['chamber', 'piano', 'orchestral'].includes(x)) : [];
+  const ens = Array.isArray(b.ensembles) ? b.ensembles.filter(x => ['chamber', 'piano', 'orchestral', 'symphony'].includes(x)) : [];
   const comps = Array.isArray(b.composers) ? b.composers.filter(x => libCatalog.composers.some(c => c.id === x)) : [];
   return { ensembles: ens, composers: comps, size: b.size === 10 ? 10 : 6, moments: b.moments !== false };
 }
@@ -269,9 +269,10 @@ function render() {
   const orch = d.mode.kind === 'orchestral';
   if (custom) {
     const names = [...new Set(music.map(e => workOf(e).composerId))].map(id => composerOf(id).name);
+    const symphonies = music.every(e => workOf(e).genre === 'symphony');
     const ens = [...new Set(music.map(e => workOf(e).ensemble))].map(x => ({ chamber: 'Chamber music', piano: 'Solo piano', orchestral: 'Orchestral' })[x]);
-    $('composer').textContent = 'Custom set · ' + names.join(', ') + ' · ' + ens.join(', ');
-    $('headline').innerHTML = 'Your own set,<em>in ' + (NUMBER_WORDS[music.length] || music.length) + ' listens.</em>';
+    $('composer').textContent = 'Custom set · ' + names.join(', ') + ' · ' + (symphonies ? 'Symphonies' : ens.join(', '));
+    $('headline').innerHTML = (symphonies ? 'Symphonies' : 'Your own set,') + '<em>in ' + (NUMBER_WORDS[music.length] || music.length) + ' listens.</em>';
     $('intro').textContent = cap(NUMBER_WORDS[music.length] || music.length) + ' excerpts' + (moments ? ', plus ' + NUMBER_WORDS[moments] + ' historical moment' + (moments > 1 ? 's' : '') : '') +
       '. Listen, put everything in the order it happened — earliest at the top — then discover the stories behind it.';
   } else {
@@ -642,14 +643,14 @@ function openStats() {
 
 /* ---------- set builder ---------- */
 const cap = s => String(s).charAt(0).toUpperCase() + String(s).slice(1);
-const ENSEMBLES = [['chamber', 'Chamber music'], ['piano', 'Solo piano'], ['orchestral', 'Orchestral']];
+const ENSEMBLES = [['chamber', 'Chamber music'], ['piano', 'Solo piano'], ['orchestral', 'Orchestral'], ['symphony', 'Symphonies']];
 const DEFAULT_BUILD = { ensembles: ['orchestral'], composers: ['beethoven', 'brahms'], size: 6, moments: true };
 let draft = null;
 const libWorks = () => libCatalog.works.filter(w => w.kind !== 'event');
 const libEvents = () => libCatalog.works.filter(w => w.kind === 'event');
 const excerptFor = w => libCatalog.excerpts.find(e => e.workId === w.id);
 function builderPool(cfg) {
-  return libWorks().filter(w => cfg.ensembles.includes(w.ensemble) && cfg.composers.includes(w.composerId) && excerptFor(w));
+  return libWorks().filter(w => (cfg.ensembles.includes(w.ensemble) || (w.genre === 'symphony' && cfg.ensembles.includes('symphony'))) && cfg.composers.includes(w.composerId) && excerptFor(w));
 }
 const BUILD_PATH = /^\/build\/?$/;
 function showView(v) {
@@ -688,6 +689,9 @@ function renderBuilder() {
     const g = b.dataset.group, v = b.dataset.value;
     if (g === 'size') draft.size = Number(v);
     else if (g === 'moments') draft.moments = !draft.moments;
+    else if (g === 'ensembles' && ['orchestral', 'symphony'].includes(v) && !draft.ensembles.includes(v)) {
+      draft.ensembles = [...draft.ensembles.filter(x => !['orchestral', 'symphony'].includes(x)), v];
+    }
     else draft[g] = draft[g].includes(v) ? draft[g].filter(x => x !== v) : [...draft[g], v];
     renderBuilder();
   });
@@ -747,7 +751,10 @@ function goPractice() {
   const last = state.definitions.find(d => d.id === state.latest.practice);
   last ? select(last, { scroll: true }) : (newPractice(), window.scrollTo({ top: 0, behavior: 'smooth' }));
 }
-$('mode').innerHTML = catalog.composers.map(c => '<option value="' + c.id + '">' + esc(c.name) + '</option>').join('') + '<option value="mixed">Mixed (both)</option><option value="orchestral">Orchestral</option>';
+$('mode').innerHTML = catalog.composers.map(c => '<option value="' + c.id + '">' + esc(c.name) + '</option>').join('') + '<option value="mixed">Mixed (both)</option><option value="orchestral">Orchestral · Beethoven & Brahms</option>';
+$('symphonies').onclick = () => buildAndPlay({
+  ensembles: ['symphony'], composers: libCatalog.composers.map(c => c.id), size: 6, moments: false,
+});
 $('mode').onchange = () => {
   const v = $('mode').value, d = [...state.definitions].reverse().find(d => !dayOf(d) && modeKey(d.mode) === v && !state.attempts[d.id].submitted);
   d ? select(d) : newPractice();

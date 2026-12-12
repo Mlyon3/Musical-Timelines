@@ -19,8 +19,38 @@ COMPOSERS = [
 ]
 
 
+SYMPHONIES = {
+    "beethoven-symphony1",
+    "beethoven-symphony2",
+    "beethoven-eroica",
+    "beethoven-symphony4",
+    "beethoven-fifth",
+    "beethoven-symphony7",
+    "beethoven-ninth",
+    "beethoven-pastoral",
+    "schubert-symphony-3",
+    "schubert-symphony-5",
+    "schubert-symphony-6",
+    "schubert-unfinished",
+    "schubert-great",
+    "mendelssohn-reformation",
+    "mendelssohn-italian",
+    "mendelssohn-scottish",
+    "schumann-spring",
+    "schumann-symphony-2",
+    "schumann-rhenish",
+    "schumann-symphony-4",
+    "brahms-symphony1",
+    "brahms-symphony2",
+    "brahms-symphony3",
+    "brahms-symphony4",
+    "dvorak-symphony-8",
+    "dvorak-new-world",
+}
+
+
 def W(id, composer, ensemble, year, title, catalogue, subtitle, chapter, story, query="", must=(), reuse=None):
-    return dict(id=id, composer=composer, ensemble=ensemble, year=year, title=title, catalogue=catalogue,
+    return dict(id=id, genre="symphony" if id in SYMPHONIES else None, composer=composer, ensemble=ensemble, year=year, title=title, catalogue=catalogue,
                 subtitle=subtitle, chapter=chapter, story=story, query=query, must=list(must), reuse=reuse)
 
 

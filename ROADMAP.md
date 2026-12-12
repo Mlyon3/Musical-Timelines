@@ -1,11 +1,18 @@
-# Musical Flashbacks — Roadmap
+# Musical Flashbacks roadmap
 
-_Last updated: 21 November 2026_
+## Symphony release · December 2026
 
-Live site: https://musical-flashbacks.netlify.app
-Orchestral link for friends: https://musical-flashbacks.netlify.app/?mode=orchestral
+- Practice opens a six-work symphony set with all six composers and no historical moments. The builder supports six or ten works. Keep the original Beethoven and Brahms orchestral links working.
+- Before release, check the Netlify preview at /build, reload a saved set and try an older shared link on another device.
+- Audition Beethoven 8 and Dvořák 6 and 7 first. Check completion dates, preview rights, cue points and US and Japanese availability before adding recordings. Preserve existing shared sets.
 
----
+## Replay and teaching
+
+Offer a simple “Hear them again” comparison after the reveal. Pick a pair the listener reversed, or the closest pair in a perfect round. Leave the listener free to draw their own conclusions.
+
+Reserve guided listening questions for an opt-in Teaching mode, off by default. Let teachers pin exact works and share the same anonymous set with a class. For the Rhenish and Scottish comparison, try one question at a time, such as “Did the lighter orchestration make one sound later?” Check the actual excerpts before writing prompts.
+
+## Archived November 2026 notes (superseded)
 
 ## Where things stand
 
@@ -68,15 +75,3 @@ _Decision pending: which shape?_
 - [ ] If it grows or earns money: review Apple's media terms properly (previews are meant to promote the music; the game credits and links each track). Apple's affiliate programme pays a small commission on click-throughs to Apple Music.
 
 ---
-
-## Recommended order
-1. **Now:** String Quartet mode from your picks.
-2. **Then:** Set Builder page, so sets for friends don't need Claude.
-3. **Hold off** on the admin page and database until you're making sets often or want leaderboards.
-
----
-
-## Project housekeeping
-- Site files: `site/` (index.html, styles.css, app.js, logic.js, catalog.js, catalog-orchestral.js); `netlify.toml` at the repo root
-- Netlify project: `musical-flashbacks`
-- Recommended: put the project in a private GitHub repo and connect it to Netlify, so every change is backed up, can be rolled back, and deploys automatically on push.
