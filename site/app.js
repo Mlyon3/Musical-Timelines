@@ -83,7 +83,7 @@ function select(d, { scroll = false } = {}) {
   confirmReveal = false;
   state = addDefinition(state, d);
   state.latest.current = d.id;
-  if (!dayOf(d)) { state.latest.practice = d.id; $('mode').value = modeKey(d.mode); }
+  if (!dayOf(d) && d.mode.kind !== 'custom') { state.latest.practice = d.id; $('mode').value = modeKey(d.mode); }
   persist();
   render();
   if (scroll) window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -743,7 +743,9 @@ function buildAndPlay(cfg) {
 /* ---------- navigation ---------- */
 function goDaily() { select(dailyDefinition(todayNumber()), { scroll: true }); }
 function goPractice() {
-  const last = state.definitions.find(d => d.id === state.latest.practice);
+  const practice = state.definitions.filter(d => !dayOf(d) && d.mode.kind !== 'custom');
+  const last = practice.find(d => d.id === state.latest.practice) || practice.at(-1);
+  if (!$('mode').value) $('mode').selectedIndex = 0;
   last ? select(last, { scroll: true }) : (newPractice(), window.scrollTo({ top: 0, behavior: 'smooth' }));
 }
 $('mode').innerHTML = catalog.composers.map(c => '<option value="' + c.id + '">' + esc(c.name) + '</option>').join('') + '<option value="mixed">Mixed (both)</option><option value="orchestral">Orchestral · Beethoven & Brahms</option>';
