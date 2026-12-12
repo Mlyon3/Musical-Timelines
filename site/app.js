@@ -27,7 +27,7 @@ let extras = { results: {}, challenges: {}, name: '' };
 try { state = restoreCollection(JSON.parse(localStorage.getItem(KEY) || 'null'), catalogs); } catch {}
 try {
   const x = JSON.parse(localStorage.getItem(XKEY) || 'null');
-  if (x && typeof x === 'object') extras = { results: x.results || {}, challenges: x.challenges || {}, name: typeof x.name === 'string' ? x.name : '', home: x.home === 'orchestral' ? 'orchestral' : undefined, builder: validBuild(x.builder) };
+  if (x && typeof x === 'object') extras = { results: x.results || {}, challenges: x.challenges || {}, name: typeof x.name === 'string' ? x.name : '', home: x.home === 'orchestral' ? 'orchestral' : undefined, builder: validBuild(x.builder), builderId: typeof x.builderId === 'string' ? x.builderId : null };
 } catch {}
 function validBuild(b) {
   if (!b || typeof b !== 'object') return undefined;
@@ -263,8 +263,10 @@ function render() {
   $('tab-build').setAttribute('aria-pressed', String(custom));
   $('practice-bar').hidden = isDaily || custom;
   $('custom-bar').hidden = !custom;
-  $('c-again').textContent = extras.builder ? 'New set, same settings' : 'Build your own set';
-  $('c-change').hidden = !extras.builder;
+  const repeatable = custom && extras.builder && extras.builderId === d.id;
+  $('c-again').textContent = repeatable ? 'New set, same settings' : 'Build your own set';
+  $('c-change').hidden = !repeatable;
+  $('c-again').onclick = () => repeatable ? buildAndPlay(extras.builder) : openBuilder();
   const n = d.initialOrder.length, total = totalPairs(n);
   const music = es.filter(e => !isEvent(e)), moments = es.length - music.length;
 
@@ -277,7 +279,7 @@ function render() {
 
   const orch = d.mode.kind === 'orchestral';
   if (custom) {
-    const names = [...new Set(music.map(e => workOf(e).composerId))].map(id => composerOf(id).name);
+    const names = options.map(c => c.name);
     const symphonies = music.every(e => workOf(e).genre === 'symphony');
     const ens = [...new Set(music.map(e => workOf(e).ensemble))].map(x => ({ chamber: 'Chamber music', piano: 'Solo piano', orchestral: 'Orchestral' })[x]);
     $('composer').textContent = 'Custom set · ' + names.join(', ') + ' · ' + (symphonies ? 'Symphonies' : ens.join(', '));
@@ -319,7 +321,15 @@ function render() {
     const r = scoreOrder(g.order, correct);
     const first = extras.results[d.id];
     const named = music.filter(e => g.guesses?.[e.id] === workOf(e).composerId).length;
-    const near = correct.filter(id => verdictFor(g, correct, id).diff === 1).length;
+    const misplaced = correct.filter((id,i) => g.order[i] !== id);
+    const near = misplaced.filter(id => verdictFor(g, correct, id).diff === 1).length;
+    const summary = r.exact === n ? 'All ' + n + ' in the right order' :
+      misplaced.length === 2 ? 'You swapped ' + misplaced.map(id => letter(d,id)).join(' and ') :
+      near ? (near + r.exact) + ' of ' + n + ' within one place' :
+      r.pairs + ' of ' + total + ' pairs in order';
+    const detail = [r.exact + ' exact', near ? near + ' off by one' : '',
+      near || misplaced.length === 2 || r.exact === n ? r.pairs + ' of ' + total + ' pairs in order' : '']
+      .filter(Boolean).join(' · ');
     let vs = '';
     if (ch && Number.isInteger(ch.score)) {
       const mine = first ? first.pairs : r.pairs, who = esc(ch.from || 'your friend');
@@ -328,11 +338,9 @@ function render() {
     sc.hidden = false;
     sc.innerHTML =
       '<p class="kicker">Your timeline</p><div class="rating">' +
-      (r.exact === n ? 'All ' + n + ' in exactly the right place' :
-        r.exact + ' exact · ' + near + ' one place away') + '</div>' +
-      '<p class="sub">' + r.pairs + ' of ' + total + ' pairs in the right order' +
+      summary + '</div><p class="sub">' + detail +
       (first && first.pairs !== r.pairs ? ' · First try ' + first.pairs + '/' + total : '') + '</p>' +
-      (guessing ? '<p class="identified">' + named + ' of ' + music.length + ' composers identified</p>' : '') + vs +
+      (guessing ? '<p class="identified">' + named + ' of ' + music.length + ' composer guesses correct</p>' : '') + vs +
       '<div class="chronology"><div class="chron-head"><span>Earliest to latest</span><span>Your placement</span></div>' +
       correct.map((id, i) => {
         const e = byId.get(id), w = workOf(e), delta = g.order.indexOf(id) - i, dist = Math.abs(delta);
@@ -346,11 +354,11 @@ function render() {
           (isEvent(e) ? '<span></span>' : playBtn(id, who + ' · ' + w.title)) + '</div>';
       }).join('') + '</div>' +
       '<div class="row"><button class="primary" id="share-result">Share my score</button>' +
-      (isDaily ? '<button id="go-practice">Play a practice set</button>' : custom ? '<button id="next-custom">' + (extras.builder ? 'Another set, same settings →' : 'Build your own set →') + '</button>' : '<button id="next-practice">Next set →</button>') + '</div>';
+      (isDaily ? '<button id="go-practice">Play a practice set</button>' : custom ? '<button id="next-custom">' + (repeatable ? 'Another set, same settings →' : 'Build your own set →') + '</button>' : '<button id="next-practice">Next set →</button>') + '</div>';
     $('share-result').onclick = () => openShare(true);
     if ($('go-practice')) $('go-practice').onclick = goPractice;
     if ($('next-practice')) $('next-practice').onclick = newPractice;
-    if ($('next-custom')) $('next-custom').onclick = () => extras.builder ? buildAndPlay(extras.builder) : openBuilder();
+    if ($('next-custom')) $('next-custom').onclick = () => repeatable ? buildAndPlay(extras.builder) : openBuilder();
   } else { sc.hidden = true; sc.innerHTML = ''; }
 
   // cards
@@ -725,8 +733,10 @@ function buildDefinition(cfg) {
 }
 function buildAndPlay(cfg) {
   try {
+    const definition = buildDefinition(cfg);
     extras.builder = JSON.parse(JSON.stringify(cfg));
-    select(buildDefinition(cfg), { scroll: true });
+    extras.builderId = definition.id;
+    select(definition, { scroll: true });
   } catch (err) { $('b-status').textContent = err.message; $('b-status').className = 'b-status warn'; }
 }
 
@@ -751,7 +761,6 @@ $('tab-practice').onclick = goPractice;
 $('tab-build').onclick = openBuilder;
 $('b-create').onclick = () => buildAndPlay(draft);
 $('c-change').onclick = openBuilder;
-$('c-again').onclick = () => extras.builder ? buildAndPlay(extras.builder) : openBuilder();
 $('reveal').onclick = reveal;
 $('send-set').onclick = () => openShare(false);
 $('retry').onclick = () => { stop(); save({ ...freshGame(active.initialOrder), guessOn: game().guessOn, heard: game().heard }); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
