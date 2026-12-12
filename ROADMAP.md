@@ -1,16 +1,15 @@
 # Musical Flashbacks roadmap
 
-## Symphony release · December 2026
+## December 2026 preview
 
-- Practice opens a six-work symphony set with all six composers and no historical moments. The builder supports six or ten works. Keep the original Beethoven and Brahms orchestral links working.
-- Before release, check the Netlify preview at /build, reload a saved set and try an older shared link on another device.
-- Audition Beethoven 8 and Dvořák 6 and 7 first. Check completion dates, preview rights, cue points and US and Japanese availability before adding recordings. Preserve existing shared sets.
+- 45 symphonies across 37 distinct years, including Mahler 9 and Tchaikovsky 6. Dvořák 8 and 9 remain available. Dvořák 6 is retired for new rounds.
+- Pick six specific works or generate a random set. Keep the original Beethoven and Brahms orchestral links and older shared sets working.
+- The reveal offers a side-by-side replay. Discussion prompts are opt-in under How to play. Composer recognition has a separate score.
 
-## Replay and teaching
+## Next listening pass
 
-Offer a simple “Hear them again” comparison after the reveal. Pick a pair the listener reversed, or the closest pair in a perfect round. Leave the listener free to draw their own conclusions.
-
-Reserve guided listening questions for an opt-in Teaching mode, off by default. Let teachers pin exact works and share the same anonymous set with a class. For the Rhenish and Scottish comparison, try one question at a time, such as “Did the lighter orchestration make one sound later?” Check the actual excerpts before writing prompts.
+- Audition the full excerpts, especially quiet openings, abrupt edits and recording levels. Review regional availability and promotional terms before production.
+- Try a short run of close-year sets, then check how often the same works recur. Keep accounts and leaderboards deferred.
 
 ## Archived November 2026 notes (superseded)
 

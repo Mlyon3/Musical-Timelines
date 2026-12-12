@@ -12,7 +12,7 @@ Listen to anonymous excerpts and arrange them by composition date. Practice incl
   - `logic.js` — puzzle rules, scoring, share-link encoding
   - `catalog.js` — Beethoven & Brahms repertoire (Wikimedia Commons and Apple Music)
   - `catalog-orchestral.js` — orchestral works (Apple Music previews)
-  - `catalog-library.js` — 150 works including 44 symphonies and 26 historical moments for custom sets
+  - `catalog-library.js` — 151 active works including 45 symphonies and 26 historical moments for custom sets
 - `tools/library_spec.py` defines works and genres. Run `python3 tools/build_library.py` with network access to refresh the catalog from Apple picks and overrides. Review recording changes before publishing.
 - `netlify.toml` — tells Netlify to publish the `site/` folder
 - `ROADMAP.md` — ideas and plans
@@ -29,8 +29,14 @@ The basic Python server serves the root page. Use /?mode=build locally for initi
 
 ## Symphony expansion
 
-The 18 additions in `tools/symphonies.json` have pinned Apple track IDs and separate historical sources. Run `python3 tools/add_symphonies.py --refresh` for US and Japanese lookup, or omit the flag for an offline catalog merge. Preview audio streams directly from Apple. The first 25 seconds of Apple's chosen preview play in each round. No preview audio is stored in the repo. Review [Apple's promotional use terms](https://performance-partners.apple.com/search-api) before publishing.
+The 20 entries in `tools/symphonies.json` have pinned Apple track IDs and separate historical sources. Run `python3 tools/add_symphonies.py --refresh` for US and Japanese lookup, or omit the flag for an offline catalog merge. Preview audio streams directly from Apple. The first 25 seconds of Apple's chosen preview play in each round. No preview audio is stored in the repo. Review [Apple's promotional use terms](https://performance-partners.apple.com/search-api) before publishing.
 
 The old Beethoven Ninth Adagio has been replaced by the same work's scherzo in Daily and Practice, including earlier links. The work year, ID, and order stay the same. Composer guesses are optional, local to each attempt and independent of the shared pair score.
 
 Run `node tools/check-symphonies.cjs` from the repo root to test the catalog, builder, saved guesses and share links.
+
+## Replay and custom challenges
+
+Use Build a set → Pick six works for a fixed selection with six distinct years. Send this set to a friend preserves the starting order. No notes, composer guesses or teaching preferences go in the link. Retired works such as Dvořák 6 remain resolvable by ID for old links only.
+
+Hear them again compares a reversed pair, prioritizing small year gaps, or the closest musical pair when all excerpts were in order. Historical moments never enter the comparison. Teaching mode in How to play adds a discussion question locally.

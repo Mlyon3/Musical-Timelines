@@ -162,3 +162,26 @@ dialog input{width:100%}
   .chron-date{font-size:16px}
   .placement{font-size:12px}
 }
+
+/* Choose an exact set */
+#pinned-list{margin:12px 0}
+#pinned-list button{font-size:13px;text-align:left;color:var(--gold2);border-radius:18px;padding:8px 12px}
+#work-query{width:100%;font-size:16px}
+#work-list{max-height:min(42vh,360px);overflow:auto;overscroll-behavior:contain;margin:10px 0;border:1px solid var(--line);border-radius:10px}
+#work-list button{width:100%;border:none;border-radius:0;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;padding:11px 14px}
+#work-list button:focus-visible{outline-offset:-3px}
+#work-list button span:last-child{font-size:13px;text-align:right;min-width:58px;color:var(--gold)}
+#work-list small,.duet small,.duet span:not(.glyph){display:block;font-size:12px;font-weight:400;color:var(--muted)}
+#work-list button[aria-pressed=true]{background:#263f42;color:var(--good)}
+#work-list p{padding:12px}
+#clear-picks{font-size:13px}
+.teach{display:flex;align-items:center;gap:8px;margin:16px 0 5px}
+#teaching{margin:0;width:17px;height:17px;accent-color:var(--gold)}
+.relisten{border-top:1px solid var(--line2);margin-top:6px;padding:16px 0 2px}
+.relisten h2{font:22px Georgia,serif;color:var(--gold2);margin:0 0 4px}
+.duet{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.duet>div{display:flex;align-items:center;gap:12px;border-radius:10px;background:var(--bg);padding:14px;overflow-wrap:anywhere}
+.duet b{display:block;font-size:15px;margin:3px 0}
+.duet small{color:var(--gold);letter-spacing:1px}
+.discussion{font:17px/1.45 Georgia,serif;margin:12px 0 0}
+@media(max-width:540px){.duet>div{flex-direction:column;align-items:flex-start;gap:8px;padding:10px}.duet{gap:6px}}

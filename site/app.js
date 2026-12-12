@@ -27,13 +27,15 @@ let extras = { results: {}, challenges: {}, name: '' };
 try { state = restoreCollection(JSON.parse(localStorage.getItem(KEY) || 'null'), catalogs); } catch {}
 try {
   const x = JSON.parse(localStorage.getItem(XKEY) || 'null');
-  if (x && typeof x === 'object') extras = { results: x.results || {}, challenges: x.challenges || {}, name: typeof x.name === 'string' ? x.name : '', home: x.home === 'orchestral' ? 'orchestral' : undefined, builder: validBuild(x.builder), builderId: typeof x.builderId === 'string' ? x.builderId : null };
+  if (x && typeof x === 'object') extras = { teaching: x.teaching === true, results: x.results || {}, challenges: x.challenges || {}, name: typeof x.name === 'string' ? x.name : '', home: x.home === 'orchestral' ? 'orchestral' : undefined, builder: validBuild(x.builder), builderId: typeof x.builderId === 'string' ? x.builderId : null };
 } catch {}
 function validBuild(b) {
   if (!b || typeof b !== 'object') return undefined;
   const ens = Array.isArray(b.ensembles) ? b.ensembles.filter(x => ['chamber', 'piano', 'orchestral', 'symphony'].includes(x)) : [];
   const comps = Array.isArray(b.composers) ? b.composers.filter(x => libCatalog.composers.some(c => c.id === x)) : [];
-  return { ensembles: ens, composers: comps, size: b.size === 10 ? 10 : 6, moments: b.moments !== false };
+  const picks = Array.isArray(b.picks) ? [...new Set(b.picks.filter(id =>
+    libCatalog.works.some(w => w.id === id && !w.retired && w.kind !== 'event')))].slice(0,6) : [];
+  return { picks, manual: b.manual === true, ensembles: ens, composers: comps, size: b.size === 10 ? 10 : 6, moments: b.moments !== false };
 }
 const firstVisit = !state.definitions.length;
 function persist() {
@@ -248,6 +250,22 @@ const playBtn = (id, label) =>
   '<svg viewBox="0 0 54 54" aria-hidden="true"><circle class="track" cx="27" cy="27" r="25"/><circle class="bar" cx="27" cy="27" r="25" stroke-dasharray="' + RING + '" stroke-dashoffset="' + RING + '"/></svg>' +
   '<span class="glyph">▶</span></button>';
 
+function comparison(d, g, correct, byId) {
+  const tracks = correct.filter(id => !isEvent(byId.get(id))).map(id => ({ id, year: workOf(byId.get(id)).year }));
+  const pair = listeningPair(tracks, g.order);
+  if (!pair) return '';
+  const [a,b] = pair.ids.map(id => letter(d,id));
+  const note = pair.reversed ? 'You put ' + b + ' before ' + a + '.' : 'The closest two in time.';
+  const prompt = extras.teaching ? '<p class="discussion">Which detail made one sound later to you? Try comparing the rhythm or the way the melody is passed around.</p>' : '';
+  return '<section class="relisten"><h2>Hear them again</h2><p class="sub">' + note + ' They’re ' +
+    (pair.gap === 1 ? 'one year' : pair.gap + ' years') + ' apart.</p><div class="duet">' +
+    pair.ids.map(id => {
+      const w = workOf(byId.get(id)), name = composerOf(w.composerId).name;
+      return '<div>' + playBtn(id, 'comparison ' + letter(d,id) + ', ' + name) +
+        '<div><small>' + letter(d,id) + ' · ' + w.year + '</small><b>' + esc(name) + '</b><span>' + esc(w.title) + '</span></div></div>';
+    }).join('') + '</div>' + prompt + '</section>';
+}
+
 function render() {
   if (!validOrder(game().order, active.initialOrder)) save({ ...game(), order: [...active.initialOrder] });
   const g = game(), d = active, day = dayOf(d);
@@ -264,7 +282,7 @@ function render() {
   $('practice-bar').hidden = isDaily || custom;
   $('custom-bar').hidden = !custom;
   const repeatable = custom && extras.builder && extras.builderId === d.id;
-  $('c-again').textContent = repeatable ? 'New set, same settings' : 'Build your own set';
+  $('c-again').textContent = repeatable ? (extras.builder.manual ? 'Shuffle these six' : 'New set, same settings') : 'Build your own set';
   $('c-change').hidden = !repeatable;
   $('c-again').onclick = () => repeatable ? buildAndPlay(extras.builder) : openBuilder();
   const n = d.initialOrder.length, total = totalPairs(n);
@@ -353,8 +371,9 @@ function render() {
           '</div><span class="placement ' + (!dist ? 'right' : dist === 1 ? 'close' : '') + '">' + status + '</span>' +
           (isEvent(e) ? '<span></span>' : playBtn(id, who + ' · ' + w.title)) + '</div>';
       }).join('') + '</div>' +
+      comparison(d, g, correct, byId) +
       '<div class="row"><button class="primary" id="share-result">Share my score</button>' +
-      (isDaily ? '<button id="go-practice">Play a practice set</button>' : custom ? '<button id="next-custom">' + (repeatable ? 'Another set, same settings →' : 'Build your own set →') + '</button>' : '<button id="next-practice">Next set →</button>') + '</div>';
+      (isDaily ? '<button id="go-practice">Play a practice set</button>' : custom ? '<button id="next-custom">' + (repeatable ? (extras.builder.manual ? 'Shuffle these six →' : 'Another set, same settings →') : 'Build your own set →') + '</button>' : '<button id="next-practice">Next set →</button>') + '</div>';
     $('share-result').onclick = () => openShare(true);
     if ($('go-practice')) $('go-practice').onclick = goPractice;
     if ($('next-practice')) $('next-practice').onclick = newPractice;
@@ -639,7 +658,7 @@ const cap = s => String(s).charAt(0).toUpperCase() + String(s).slice(1);
 const ENSEMBLES = [['chamber', 'Chamber music'], ['piano', 'Solo piano'], ['orchestral', 'Orchestral'], ['symphony', 'Symphonies']];
 const DEFAULT_BUILD = { ensembles: ['orchestral'], composers: ['beethoven', 'brahms'], size: 6, moments: true };
 let draft = null;
-const libWorks = () => libCatalog.works.filter(w => w.kind !== 'event');
+const libWorks = () => libCatalog.works.filter(w => w.kind !== 'event' && !w.retired);
 const libEvents = () => libCatalog.works.filter(w => w.kind === 'event');
 const excerptFor = w => libCatalog.excerpts.find(e => e.workId === w.id);
 function builderPool(cfg) {
@@ -657,6 +676,8 @@ function showView(v) {
 function openBuilder() {
   stop();
   draft = JSON.parse(JSON.stringify(extras.builder || DEFAULT_BUILD));
+  draft.picks ||= [];
+  $('work-query').value = '';
   showView('builder');
   renderBuilder();
   window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -664,7 +685,37 @@ function openBuilder() {
 function chip(group, value, label, on) {
   return '<button class="chip" data-group="' + group + '" data-value="' + value + '" aria-pressed="' + on + '">' + esc(label) + '</button>';
 }
+const simplify = value => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+function renderPicks() {
+  const all = libWorks().filter(excerptFor);
+  const selected = draft.picks.map(id => all.find(w => w.id === id)).filter(Boolean);
+  const years = new Set(selected.map(w => w.year));
+  const full = selected.length === 6;
+  const terms = simplify($('work-query').value).split(' ');
+  const label = w => composerOf(w.composerId).name + ' · ' + w.title;
+  const available = all.filter(w => {
+    const haystack = simplify(composerOf(w.composerId).fullName + ' ' + w.title + ' ' + w.catalogue + ' ' + w.year);
+    return terms.every(t => haystack.includes(t));
+  }).sort((a,b) => label(a).localeCompare(label(b), 'en', { numeric: true }));
+  $('pinned-list').innerHTML = selected.map(w => '<button data-pick="' + esc(w.id) + '" aria-label="Remove ' +
+    esc(label(w)) + '">' + esc(label(w)) + ' ×</button>').join('');
+  $('work-list').innerHTML = available.map(w => {
+    const picked = draft.picks.includes(w.id), clash = !picked && years.has(w.year);
+    return '<button data-pick="' + esc(w.id) + '" aria-pressed="' + picked + '"' +
+      (!picked && (full || clash) ? ' disabled' : '') + '><span>' + esc(label(w)) +
+      '<small>' + esc(w.catalogue) + '</small></span><span>' + (picked ? '✓ ' : clash ? 'Year taken · ' : '') + w.year + '</span></button>';
+  }).join('') || '<p>No matching works. Try a composer’s surname.</p>';
+  $('clear-picks').disabled = !selected.length;
+  $('b-create').disabled = !full || years.size !== 6;
+  $('b-status').className = 'b-status';
+  $('b-status').textContent = selected.length + ' of 6 chosen' + (full ? ' · Ready to shuffle' : '');
+}
 function renderBuilder() {
+  $('manual-filters').hidden = !draft.manual;
+  $('random-filters').hidden = !!draft.manual;
+  $('manual-mode').setAttribute('aria-pressed', String(!!draft.manual));
+  $('random-mode').setAttribute('aria-pressed', String(!draft.manual));
+  if (draft.manual) return renderPicks();
   const pool = builderPool(draft), years = new Set(pool.map(w => w.year)).size;
   const ok = years >= draft.size;
   const momentsN = draft.size >= 10 ? 2 : 1;
@@ -678,7 +729,7 @@ function renderBuilder() {
     : ok ? pool.length + ' works to choose from, across ' + years + ' different years. Each set uses ' + draft.size + ' works from different years.'
       : 'Only ' + years + ' different year' + (years === 1 ? '' : 's') + ' available — a ' + draft.size + '-work set needs ' + draft.size + '. Try adding a composer or a type of music' + (draft.size === 10 ? ', or choose 6 works' : '') + '.';
   $('b-create').disabled = !ok || !draft.ensembles.length || !draft.composers.length;
-  document.querySelectorAll('#builder .chip').forEach(b => b.onclick = () => {
+  document.querySelectorAll('#random-filters .chip').forEach(b => b.onclick = () => {
     const g = b.dataset.group, v = b.dataset.value;
     if (g === 'size') draft.size = Number(v);
     else if (g === 'moments') draft.moments = !draft.moments;
@@ -691,6 +742,12 @@ function renderBuilder() {
 }
 function shuffled(a) { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function buildDefinition(cfg) {
+  if (cfg.manual) {
+    const chosen = cfg.picks.map(id => libWorks().find(w => w.id === id));
+    if (chosen.length !== 6 || chosen.some(w => !w || !excerptFor(w)) || new Set(chosen.map(w => w.year)).size !== 6)
+      throw Error('Choose six different works from six different years.');
+    return customDefinition(shuffled(chosen));
+  }
   const pool = builderPool(cfg), fam = state.familiarity;
   // Round-robin across composers (then ensembles) so a set feels varied; never two works from one year.
   const groups = shuffled(cfg.composers).map(c => shuffled(pool.filter(w => w.composerId === c))
@@ -722,6 +779,9 @@ function buildDefinition(cfg) {
       if (picked.length >= want) break;
     }
   }
+  return customDefinition(items);
+}
+function customDefinition(items) {
   const ex = items.map(excerptFor);
   const correct = [...items].sort((a, b) => a.year - b.year).map(w => excerptFor(w).id);
   let order, tries = 0;
@@ -761,6 +821,21 @@ $('new').onclick = newPractice;
 $('tab-daily').onclick = goDaily;
 $('tab-practice').onclick = goPractice;
 $('tab-build').onclick = openBuilder;
+$('manual-mode').onclick = () => { draft.manual = true; renderBuilder(); };
+$('random-mode').onclick = () => { draft.manual = false; renderBuilder(); };
+$('work-query').oninput = () => { renderPicks(); $('work-list').scrollTop = 0; };
+$('clear-picks').onclick = () => { draft.picks = []; renderPicks(); };
+$('manual-filters').onclick = ev => {
+  const button = ev.target.closest('button[data-pick]');
+  if (!button || button.disabled) return;
+  const id = button.dataset.pick;
+  draft.picks = draft.picks.includes(id) ? draft.picks.filter(x => x !== id) : [...draft.picks, id];
+  renderPicks();
+  const replacement = [...$('work-list').querySelectorAll('button')].find(b => b.dataset.pick === id);
+  (replacement || $('work-query')).focus({ preventScroll: true });
+};
+$('teaching').checked = !!extras.teaching;
+$('teaching').onchange = () => { extras.teaching = $('teaching').checked; persist(); if (game().submitted) render(); };
 $('b-create').onclick = () => buildAndPlay(draft);
 $('c-change').onclick = openBuilder;
 $('reveal').onclick = reveal;

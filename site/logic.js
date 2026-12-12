@@ -513,3 +513,18 @@ function migrateLegacy(s, c, legacy, read) {
 }
 
 
+
+// Compare only musical excerpts. Prefer a reversed pair, then the smallest year gap.
+function listeningPair(chronological, order) {
+    let best;
+    for (let i = 0; i < chronological.length; i++) {
+        for (const later of chronological.slice(i + 1)) {
+            const earlier = chronological[i];
+            const reversed = order.indexOf(earlier.id) > order.indexOf(later.id);
+            const gap = later.year - earlier.year;
+            if (!best || (reversed && !best.reversed) || (reversed === best.reversed && gap < best.gap))
+                best = { ids: [earlier.id, later.id], gap, reversed };
+        }
+    }
+    return best;
+}

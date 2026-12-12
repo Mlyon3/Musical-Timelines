@@ -31,6 +31,8 @@ for r in rows:
     if not any(c['id'] == cid for c in cat['composers']):
         cat['composers'].append(dict(id=cid, name=r['fullName'].split()[-1], fullName=r['fullName']))
     work = {k:r[k] for k in ['id','title','catalogue','year','story','chapter','source']}
+    if r.get('retired'):
+        work['retired'] = True  # Resolve older links, but exclude from new draws.
     cat['works'].append(dict(**work, composerId=cid, genre='symphony', ensemble='orchestral'))
     old = saved.get(wid, {})
     if old and old.get('appleId') != tid:

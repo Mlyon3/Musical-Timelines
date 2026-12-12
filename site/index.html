@@ -11,7 +11,7 @@
 <meta name="twitter:card" content="summary">
 <meta name="theme-color" content="#111d27">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23111d27'/><text x='50' y='70' font-size='62' text-anchor='middle' fill='%23e5c382' font-family='Georgia'>♪</text></svg>">
-<link rel="stylesheet" href="/styles.css?v=7">
+<link rel="stylesheet" href="/styles.css?v=8">
 </head>
 <body>
 <main>
@@ -29,11 +29,23 @@
   <section id="builder" hidden aria-labelledby="b-title">
     <div class="eyebrow">Set builder</div>
     <h1 id="b-title">Build your<em>own set.</em></h1>
-    <p>Choose the music you’d like, and we’ll pick a set of works from different years — ready to play or send to a friend.</p>
+    <div class="chips b-group" aria-label="Selection method">
+      <button id="random-mode" class="chip" aria-pressed="true">Surprise me</button>
+      <button id="manual-mode" class="chip" aria-pressed="false">Pick six works</button>
+    </div>
+    <div id="random-filters">
     <div class="b-group"><h2>Type of music</h2><div class="chips" id="b-ensembles"></div></div>
     <div class="b-group"><h2>Composers</h2><div class="chips" id="b-composers"></div></div>
     <div class="b-group"><h2>Number of works</h2><div class="chips" id="b-size"></div></div>
     <div class="b-group"><h2>Historical moments</h2><p class="sub">Famous events from Japanese and European history, to place on the same timeline.</p><div class="chips" id="b-moments"></div></div>
+    </div>
+    <section id="manual-filters" hidden>
+      <p>Choose six works from different years. Everyone who opens your link gets the same shuffled excerpts.</p>
+      <div id="pinned-list" class="chips" aria-label="Selected works"></div>
+      <label>Find a work<input type="search" id="work-query" placeholder="Try Mahler, Dvorak or Symphony No. 9" autocomplete="off"></label>
+      <div id="work-list" aria-label="Available works"></div>
+      <button id="clear-picks">Clear picks</button>
+    </section>
     <p id="b-status" class="b-status" role="status"></p>
     <button class="primary" id="b-create">Create my set</button>
   </section>
@@ -97,6 +109,8 @@
   <p><b>Scoring.</b> Every pair of cards you put in the right relative order earns a point — 15 pairs in a set of six. A random guess gets about half.</p>
   <p>When you hear several composers, turn on <b>Guess composers too</b> for a separate tally. Your guesses stay on this device and don’t change your timeline score.</p>
   <p><b>Daily</b> is the same puzzle for everyone. <b>Practice</b> gives you unlimited Beethoven and Brahms sets. <b>Build a set</b> lets you choose composers and types of music — and add historical moments to place on the timeline too.</p>
+  <label class="teach"><input type="checkbox" id="teaching"> Teaching mode</label>
+  <p class="sub">Show a discussion question when comparing two recordings after the reveal. This setting stays on this device.</p>
   <details><summary>What counts as “earlier”?</summary><p>The year the work was completed — not when it was recorded, published or arranged. No two cards in a set share a year. Single-composer sets take two works from each of the early, middle and late career; mixed sets take one from each period for both composers.</p></details>
   <form method="dialog"><button class="primary">Got it</button></form>
 </dialog>
@@ -119,10 +133,10 @@
   </div>
 </dialog>
 
-<script src="/catalog.js?v=7"></script>
-<script src="/catalog-orchestral.js?v=7"></script>
-<script src="/catalog-library.js?v=7"></script>
-<script src="/logic.js?v=7"></script>
-<script src="/app.js?v=7"></script>
+<script src="/catalog.js?v=8"></script>
+<script src="/catalog-orchestral.js?v=8"></script>
+<script src="/catalog-library.js?v=8"></script>
+<script src="/logic.js?v=8"></script>
+<script src="/app.js?v=8"></script>
 </body>
 </html>

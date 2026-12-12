@@ -75,7 +75,8 @@
     "performer": "Philharmonia Orchestra & Sir Andrew Davis",
     "chapter": "A familiar key",
     "story": "Brahms had written his own D major symphony just three years earlier. Dvořák’s Sixth was the first of his symphonies to reach print, so early listeners knew it as his First.",
-    "source": "https://antonindvorak.nm.cz/cs/dilo/detail/vi-symfonie-d-dur/146"
+    "source": "https://antonindvorak.nm.cz/cs/dilo/detail/vi-symfonie-d-dur/146",
+    "retired": true
   },
   {
     "id": "dvorak-symphony-7",
@@ -232,5 +233,31 @@
     "chapter": "Three notes, a long journey",
     "story": "The short rising figure that opens the symphony comes into its own in the finale. Sibelius began gathering ideas in Italy and conducted the premiere in Helsinki.",
     "source": "https://www.konserthuset.se/en/about-us/our-operation/festivals/grande-finale/liner-notes-and-curious-facts/the-symphonies/symphony-no.-2"
+  },
+  {
+    "id": "mahler-symphony-9",
+    "composer": "mahler",
+    "fullName": "Gustav Mahler",
+    "title": "Symphony No. 9",
+    "year": 1909,
+    "catalogue": "D major · I. Andante comodo",
+    "appleId": 694083946,
+    "performer": "Berlin Philharmonic & Sir John Barbirolli",
+    "chapter": "A beginning in fragments",
+    "story": "A broken rhythm, a few notes from the harp, a call from a horn. The opening seems to gather itself almost by accident. Mahler finished the orchestral draft in 1909 and prepared the fair copy in New York the following year. He never heard the premiere.",
+    "source": "https://www.mahlerfoundation.org/mahler/compositions/symphony-no-9/symphony-no-9-history/"
+  },
+  {
+    "id": "tchaikovsky-symphony-6",
+    "composer": "tchaikovsky",
+    "fullName": "Pyotr Ilyich Tchaikovsky",
+    "title": "Symphony No. 6, “Pathétique”",
+    "year": 1893,
+    "catalogue": "B minor, Op. 74 · II. Allegro con grazia",
+    "appleId": 1452205898,
+    "performer": "Leningrad Philharmonic Orchestra & Yevgeny Mravinsky",
+    "chapter": "A waltz with a hitch",
+    "story": "The cellos lead off with a tune that seems made for dancing. Try waltzing to it, though, and the floor shifts underfoot. Each bar has five beats. Tchaikovsky conducted the premiere in St. Petersburg in 1893.",
+    "source": "https://res.cloudinary.com/minnesota-orchestral/image/upload/v1645486234/Uploads/PDF/Program-Notes/004_March_2022_Tchaikovskys_Pathetique_Symphony#page=5"
   }
 ]
