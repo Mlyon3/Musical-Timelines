@@ -37,6 +37,8 @@ Run `node tools/check-symphonies.cjs` from the repo root to test the catalog, bu
 
 ## Replay and custom challenges
 
-Use Build a set → Pick six works for a fixed selection with six distinct years. Send this set to a friend preserves the starting order. No notes, composer guesses or teaching preferences go in the link. Retired works such as Dvořák 6 remain resolvable by ID for old links only.
+Use Build a set → Advanced options → Pick six works for a fixed selection with six distinct years. Send this set to a friend preserves the starting order. No notes, composer guesses or teaching preferences go in the link. Retired works such as Dvořák 6 remain resolvable by ID for old links only.
 
 Hear them again compares a reversed pair, prioritizing small year gaps, or the closest musical pair when all excerpts were in order. Historical moments never enter the comparison. Teaching mode in How to play adds a discussion question locally.
+
+The builder opens in automatic mode even after a manual challenge. Any period is the initial default. A 10, 15 or 30 year limit applies to all cards including historical moments. Eligible works are the union of feasible draws. The reveal shows the actual date range of the round.

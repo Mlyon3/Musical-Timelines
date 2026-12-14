@@ -48,3 +48,39 @@ assert.equal(listeningPair(tracks,['c','b','a']).gap,1);
 const legacy={...fixed,excerpts:fixed.excerpts.map(e=>e.id==='dvorak-symphony-8-a'?{id:'dvorak-symphony-6-a',version:1}:e),initialOrder:fixed.initialOrder.map(id=>id==='dvorak-symphony-8-a'?'dvorak-symphony-6-a':id)};
 assert.deepEqual(decodeSet(encodeSet(legacy),cats).initialOrder,legacy.initialOrder);
 console.log('Manual sets, year collisions, replay pairs and retired works passed.');
+
+assert.equal(yearRange(builderPool(DEFAULT_BUILD)), '87 years · 1800–1887');
+assert.equal(yearRange(pool),'127 years · 1782–1909');
+assert.equal(validBuild({...cfg,span:99}).span,0);
+assert.equal(validBuild({...cfg,span:10}).span,10);
+const boundary = [1800,1801,1803,1806,1808,1810,1899].map(year=>({year}));
+assert.equal(eligibleWorks(spanWindows(boundary,cfg,10)).length,6);
+assert.equal(spanWindows(boundary,cfg,9).length,0);
+const collision = [1800,1801,1802,1803,1804,1805].map(year=>({year}));
+assert.equal(spanWindows(collision,{...cfg,moments:true},5).length,0);
+let checked=0, infeasible=0;
+for (const span of [10,15,30]) for(const size of [6,10]) for(const moments of [false,true]) {
+  for(const base of [cfg,DEFAULT_BUILD,{...cfg,ensembles:['chamber','piano','orchestral']}]) {
+    const settings=validBuild({...base,span,size,moments});
+    const possible=eligibleWorks(spanWindows(builderPool(settings),settings,span));
+    if (!possible.length) {
+      assert.throws(()=>buildDefinition(settings), /Widen/);
+      infeasible++;
+      continue;
+    }
+    for(let i=0;i<25;i++){
+      const d=buildDefinition(settings);
+      const actual=resolveExcerpts(CATALOG_LIB,d).map(e=>CATALOG_LIB.works.find(w=>w.id===e.workId));
+      const dates=actual.map(w=>w.year);
+      assert.equal(new Set(dates).size,dates.length);
+      assert.ok(Math.max(...dates)-Math.min(...dates)<=span);
+      assert.equal(actual.length,size+(moments?size===6?1:2:0));
+      const music=actual.filter(w=>w.kind!=='event');
+      assert.equal(music.length,size);
+      assert.ok(music.every(w=>possible.includes(w)));
+      assert.deepEqual(decodeSet(encodeSet(d),cats).initialOrder,d.initialOrder);
+      checked++;
+    }
+  }
+}
+console.log(checked,'bounded draws passed,',infeasible,'impossible combinations rejected');

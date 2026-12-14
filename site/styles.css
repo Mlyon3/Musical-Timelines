@@ -185,3 +185,17 @@ dialog input{width:100%}
 .duet small{color:var(--gold);letter-spacing:1px}
 .discussion{font:17px/1.45 Georgia,serif;margin:12px 0 0}
 @media(max-width:540px){.duet>div{flex-direction:column;align-items:flex-start;gap:8px;padding:10px}.duet{gap:6px}}
+
+#advanced{margin-top:20px;border-top:1px solid var(--line);padding:16px 0}
+#advanced summary,#all-composers{font-size:14px;color:var(--muted)}
+#advanced .sub,#span-hint:not(:empty){margin:10px 0}
+#all-composers{background:none;padding:3px 6px;border:0;text-decoration:underline;text-underline-offset:3px;font-weight:400}
+#all-composers:hover,#advanced summary:hover{color:var(--gold)}
+#builder .build-action{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:20px}
+.build-action .b-status{margin:0;flex:1 1 310px;font-size:16px}
+.build-action .b-status:not(.warn){color:var(--ink)}
+#span-hint:empty{display:none}
+.actual-span{margin-top:5px;color:var(--gold2)}
+@media(max-width:560px){#b-create{width:100%}#builder .chip{font-size:14px;padding:9px 12px}}
+.build-action .b-status strong{display:block;font-weight:600;font-size:16px;color:var(--gold2);margin-bottom:2px}
+.build-action .b-status:has(strong){font-size:13px;color:var(--muted)}

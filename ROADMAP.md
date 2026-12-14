@@ -3,13 +3,13 @@
 ## December 2026 preview
 
 - 45 symphonies across 37 distinct years, including Mahler 9 and Tchaikovsky 6. Dvořák 8 and 9 remain available. Dvořák 6 is retired for new rounds.
-- Pick six specific works or generate a random set. Keep the original Beethoven and Brahms orchestral links and older shared sets working.
+- Generate sets automatically with an optional 10, 15 or 30 year limit. Advanced options lets you choose six exact works. Keep the original Beethoven and Brahms orchestral links and older shared sets working.
 - The reveal offers a side-by-side replay. Discussion prompts are opt-in under How to play. Composer recognition has a separate score.
 
 ## Next listening pass
 
 - Audition the full excerpts, especially quiet openings, abrupt edits and recording levels. Review regional availability and promotional terms before production.
-- Try a short run of close-year sets, then check how often the same works recur. Keep accounts and leaderboards deferred.
+- Check how often the same works recur. Keep accounts and leaderboards deferred.
 
 ## Archived November 2026 notes (superseded)
 

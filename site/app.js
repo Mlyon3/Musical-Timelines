@@ -35,7 +35,7 @@ function validBuild(b) {
   const comps = Array.isArray(b.composers) ? b.composers.filter(x => libCatalog.composers.some(c => c.id === x)) : [];
   const picks = Array.isArray(b.picks) ? [...new Set(b.picks.filter(id =>
     libCatalog.works.some(w => w.id === id && !w.retired && w.kind !== 'event')))].slice(0,6) : [];
-  return { picks, manual: b.manual === true, ensembles: ens, composers: comps, size: b.size === 10 ? 10 : 6, moments: b.moments !== false };
+  return { picks, span: [10,15,30].includes(b.span) ? b.span : 0, manual: b.manual === true, ensembles: ens, composers: comps, size: b.size === 10 ? 10 : 6, moments: b.moments !== false };
 }
 const firstVisit = !state.definitions.length;
 function persist() {
@@ -358,6 +358,7 @@ function render() {
       '<p class="kicker">Your timeline</p><div class="rating">' +
       summary + '</div><p class="sub">' + detail +
       (first && first.pairs !== r.pairs ? ' · First try ' + first.pairs + '/' + total : '') + '</p>' +
+      '<p class="sub actual-span">This round · ' + yearRange(es.map(workOf)) + '</p>' +
       (guessing ? '<p class="identified">' + named + ' of ' + music.length + ' composer guesses correct</p>' : '') + vs +
       '<div class="chronology"><div class="chron-head"><span>Earliest to latest</span><span>Your placement</span></div>' +
       correct.map((id, i) => {
@@ -656,7 +657,7 @@ function openStats() {
 /* ---------- set builder ---------- */
 const cap = s => String(s).charAt(0).toUpperCase() + String(s).slice(1);
 const ENSEMBLES = [['chamber', 'Chamber music'], ['piano', 'Solo piano'], ['orchestral', 'Orchestral'], ['symphony', 'Symphonies']];
-const DEFAULT_BUILD = { ensembles: ['orchestral'], composers: ['beethoven', 'brahms'], size: 6, moments: true };
+const DEFAULT_BUILD = { span: 0, ensembles: ['orchestral'], composers: ['beethoven', 'brahms'], size: 6, moments: true };
 let draft = null;
 const libWorks = () => libCatalog.works.filter(w => w.kind !== 'event' && !w.retired);
 const libEvents = () => libCatalog.works.filter(w => w.kind === 'event');
@@ -677,6 +678,9 @@ function openBuilder() {
   stop();
   draft = JSON.parse(JSON.stringify(extras.builder || DEFAULT_BUILD));
   draft.picks ||= [];
+  draft.manual = false;
+  draft.span ||= 0;
+  $('advanced').open = false;
   $('work-query').value = '';
   showView('builder');
   renderBuilder();
@@ -710,34 +714,84 @@ function renderPicks() {
   $('b-status').className = 'b-status';
   $('b-status').textContent = selected.length + ' of 6 chosen' + (full ? ' · Ready to shuffle' : '');
 }
+// Every valid draw starts at a music or event year. Reserve possible event
+// years before drawing works so a tight window cannot lose its final slot.
+function spanWindows(pool, cfg, limit) {
+  const want = cfg.moments ? (cfg.size === 10 ? 2 : 1) : 0;
+  const events = want ? libEvents() : [];
+  const starts = new Set([...pool, ...events].map(x => x.year));
+  const windows = [];
+  for (const start of starts) {
+    const fits = w => w.year >= start && w.year <= start + limit;
+    const works = pool.filter(fits);
+    const years = new Set(works.map(w => w.year));
+    if (years.size < cfg.size) continue;
+    const available = events.filter(fits);
+    const choices = !want ? [[]] : want === 1 ? available.map(e => [e]) :
+      available.flatMap((e,i) => available.slice(i+1).filter(f => f.year !== e.year).map(f => [e,f]));
+    const valid = choices.filter(pair => years.size - pair.filter(e => years.has(e.year)).length >= cfg.size);
+    if (valid.length) windows.push({ works, choices: valid });
+  }
+  return windows;
+}
+function eligibleWorks(windows) {
+  const works = new Set();
+  for (const win of windows) for (const w of win.works) {
+    if (win.choices.some(choice => choice.every(e => e.year !== w.year))) works.add(w);
+  }
+  return [...works];
+}
+function yearRange(items) {
+  const years = items.map(x => x.year);
+  const lo = Math.min(...years), hi = Math.max(...years);
+  return (hi - lo) + ' years · ' + lo + '–' + hi;
+}
 function renderBuilder() {
   $('manual-filters').hidden = !draft.manual;
   $('random-filters').hidden = !!draft.manual;
-  $('manual-mode').setAttribute('aria-pressed', String(!!draft.manual));
-  $('random-mode').setAttribute('aria-pressed', String(!draft.manual));
+  $('advanced').hidden = !!draft.manual;
   if (draft.manual) return renderPicks();
   const pool = builderPool(draft), years = new Set(pool.map(w => w.year)).size;
-  const ok = years >= draft.size;
+  const limits = [0,30,15,10];
+  const choices = limits.map(limit => limit ? eligibleWorks(spanWindows(pool,draft,limit)) : pool);
+  const eligible = choices[limits.indexOf(draft.span)];
+  const ok = years >= draft.size && eligible.length > 0;
+  $('b-span').innerHTML = limits.map((limit,i) => {
+    const label = limit ? limit + ' years or less' : 'Any period';
+    const disabled = limit && !choices[i].length && limit !== draft.span;
+    return '<button class="chip" data-group="span" data-value="' + limit + '" aria-pressed="' +
+      (limit === draft.span) + '"' + (disabled ? ' disabled' : '') + '>' + label + '</button>';
+  }).join('');
+  $('span-hint').textContent = choices.slice(1).some(a => !a.length) && ok ?
+    'For shorter spans, try more composers or fewer cards.' : '';
+  $('all-composers').textContent = draft.composers.length === libCatalog.composers.length ? 'Clear all' : 'Select all';
   const momentsN = draft.size >= 10 ? 2 : 1;
   $('b-ensembles').innerHTML = ENSEMBLES.map(([v, l]) => chip('ensembles', v, l, draft.ensembles.includes(v))).join('');
   $('b-composers').innerHTML = [...libCatalog.composers].sort((a,b) => a.name.localeCompare(b.name)).map(c => chip('composers', c.id, c.name, draft.composers.includes(c.id))).join('');
   $('b-size').innerHTML = [6, 10].map(n => chip('size', n, n + ' works', draft.size === n)).join('');
-  $('b-moments').innerHTML = chip('moments', 'on', draft.moments ? 'On — add ' + momentsN + ' historical moment' + (momentsN > 1 ? 's' : '') : 'Off', draft.moments);
+  $('b-moments').innerHTML = chip('moments', 'on', 'Include ' + momentsN + ' historical moment' + (momentsN > 1 ? 's' : ''), draft.moments);
   $('b-status').className = 'b-status' + (ok ? '' : ' warn');
   $('b-status').textContent = !draft.ensembles.length || !draft.composers.length
     ? 'Pick at least one type of music and one composer.'
-    : ok ? pool.length + ' works to choose from, across ' + years + ' different years. Each set uses ' + draft.size + ' works from different years.'
-      : 'Only ' + years + ' different year' + (years === 1 ? '' : 's') + ' available — a ' + draft.size + '-work set needs ' + draft.size + '. Try adding a composer or a type of music' + (draft.size === 10 ? ', or choose 6 works' : '') + '.';
-  $('b-create').disabled = !ok || !draft.ensembles.length || !draft.composers.length;
+    : years < draft.size ? 'Only ' + years + ' distinct years available. Choose more music for a ' + draft.size + '-work set.'
+    : !ok ? 'No complete set fits within ' + draft.span + ' years. Widen the span or change your selections.'
+    : (draft.span ? 'Eligible music · ' : '') + eligible.length + ' works spanning ' + yearRange(eligible);
+  if (ok && draft.span) {
+    const promise = document.createElement('strong');
+    promise.textContent = 'Your round spans at most ' + draft.span + ' years.';
+    $('b-status').prepend(promise);
+  }
+  $('b-create').disabled = !ok;
   document.querySelectorAll('#random-filters .chip').forEach(b => b.onclick = () => {
     const g = b.dataset.group, v = b.dataset.value;
-    if (g === 'size') draft.size = Number(v);
+    if (g === 'size' || g === 'span') draft[g] = Number(v);
     else if (g === 'moments') draft.moments = !draft.moments;
     else if (g === 'ensembles' && ['orchestral', 'symphony'].includes(v) && !draft.ensembles.includes(v)) {
       draft.ensembles = [...draft.ensembles.filter(x => !['orchestral', 'symphony'].includes(x)), v];
     }
     else draft[g] = draft[g].includes(v) ? draft[g].filter(x => x !== v) : [...draft[g], v];
     renderBuilder();
+    document.querySelector('#random-filters [data-group="' + g + '"][data-value="' + v + '"]')?.focus({preventScroll:true});
   });
 }
 function shuffled(a) { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
@@ -748,7 +802,16 @@ function buildDefinition(cfg) {
       throw Error('Choose six different works from six different years.');
     return customDefinition(shuffled(chosen));
   }
-  const pool = builderPool(cfg), fam = state.familiarity;
+  let pool = builderPool(cfg);
+  const fam = state.familiarity;
+  let reserved = [];
+  if (cfg.span) {
+    const windows = spanWindows(pool, cfg, cfg.span);
+    if (!windows.length) throw Error('Widen the span or add more music.');
+    const win = windows[Math.floor(Math.random() * windows.length)];
+    reserved = win.choices[Math.floor(Math.random() * win.choices.length)];
+    pool = win.works.filter(w => !reserved.some(e => e.year === w.year));
+  }
   // Round-robin across composers (then ensembles) so a set feels varied; never two works from one year.
   const groups = shuffled(cfg.composers).map(c => shuffled(pool.filter(w => w.composerId === c))
     .sort((a, b) => (fam[a.id]?.heard ? 1 : 0) - (fam[b.id]?.heard ? 1 : 0))).filter(g => g.length);
@@ -764,8 +827,8 @@ function buildDefinition(cfg) {
     }
   }
   if (chosen.length < cfg.size) throw Error('Not enough different years for this set.');
-  const items = [...chosen];
-  if (cfg.moments) {
+  const items = [...chosen, ...reserved];
+  if (cfg.moments && !cfg.span) {
     const want = cfg.size >= 10 ? 2 : 1, ys = chosen.map(w => w.year), lo = Math.min(...ys), hi = Math.max(...ys);
     for (const pad of [3, 10, 30]) {
       const cands = shuffled(libEvents().filter(ev => !years.has(ev.year) && ev.year >= lo - pad && ev.year <= hi + pad));
@@ -821,8 +884,23 @@ $('new').onclick = newPractice;
 $('tab-daily').onclick = goDaily;
 $('tab-practice').onclick = goPractice;
 $('tab-build').onclick = openBuilder;
-$('manual-mode').onclick = () => { draft.manual = true; renderBuilder(); };
-$('random-mode').onclick = () => { draft.manual = false; renderBuilder(); };
+$('all-composers').onclick = () => {
+  draft.composers = draft.composers.length === libCatalog.composers.length ? [] : libCatalog.composers.map(c => c.id);
+  renderBuilder();
+};
+$('manual-mode').onclick = () => {
+  draft.manual = true;
+  renderBuilder();
+  $('work-query').focus();
+  $('builder').scrollIntoView({block:'start'});
+};
+$('random-mode').onclick = () => {
+  draft.manual = false;
+  $('advanced').open = false;
+  renderBuilder();
+  $('b-ensembles').querySelector('button').focus({preventScroll:true});
+  $('builder').scrollIntoView({block:'start'});
+};
 $('work-query').oninput = () => { renderPicks(); $('work-list').scrollTop = 0; };
 $('clear-picks').onclick = () => { draft.picks = []; renderPicks(); };
 $('manual-filters').onclick = ev => {
