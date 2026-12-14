@@ -1,0 +1,286 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Listening room · Musical Flashbacks</title>
+<style>
+*{box-sizing:border-box}body{background:#101e28;color:#f5f0e7;font:16px/1.5 system-ui;margin:0}main{max-width:1060px;margin:auto;padding:24px 5% 70px}header,nav,.foot,.example{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{border-bottom:1px solid #405361;padding:0 0 20px}header span{font:26px Georgia}em,a,.year{color:#e7c58a}small,.year{font-size:12px;letter-spacing:.1em}h1,h2{font:normal clamp(36px,6vw,58px)/1.05 Georgia;margin:32px 0 12px}h2{font-size:24px;margin:6px 0 10px}p{color:#c5d1d8;margin:8px 0 16px}nav{justify-content:flex-start;gap:7px;margin:24px 0 14px}button,select{background:#1a2e3d;color:inherit;border:1px solid #526675;padding:10px 13px;font:inherit;font-size:14px;border-radius:7px;cursor:pointer}button[aria-pressed=true]{background:#ebcc93;color:#142329}button:hover,select:hover{border-color:#e7c58a}#grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,345px),1fr));gap:14px}article,.example{background:#1a2c39;border:1px solid #344d5f;border-radius:12px;padding:22px}article{display:flex;flex-direction:column}article p{font-size:14px}article .foot{margin-top:auto;border-top:1px solid #405361;padding-top:14px;font-size:14px}article select{max-width:100%}a{text-underline-offset:4px}.by{color:#a8cfce;font-size:14px}article[data-vote=keep]{border-color:#8dc5ab}article[data-vote=replace]{border-color:#eca98d}.year a{text-decoration:none}.intro{max-width:650px}summary{cursor:pointer;color:#e7c58a}details{margin:20px 0}#count{font-size:14px;color:#bccdd6}#count:empty{display:none}.example{margin-top:12px;justify-content:flex-start}.letter{font:28px Georgia;border:1px solid #668397;border-radius:50%;padding:6px 14px}.example span{display:block;font-size:13px;color:#b9cbd4}input{accent-color:#e7c58a}#toolbar{font-size:14px;margin:0 0 20px;color:#bdccd7}
+.example .source-note{font-size:11px;font-style:italic;line-height:1.45;margin-top:4px}
+header a{font-size:14px}nav button{min-height:42px}
+</style>
+<main><header><a href="/build">← Set builder</a><span>musical <em>flashbacks</em></span><button id="save">Export choices ↓</button></header>
+<h1>Listening <em>room</em></h1><p class="intro">Explore 10 symphonies, 6 string quartets and 6 works for piano and strings. Open each recording in Apple Music. Your choices stay in this browser.</p>
+<details><summary>How the credit appears in a puzzle</summary><div class="example"><div class="letter">A</div><div><b>Excerpt A</b><span>String quartet</span><span class="source-note">Preview from Apple Music · Provided courtesy of iTunes</span></div></div></details>
+<nav aria-label="Collections"></nav><div class="foot" id="toolbar"><span id="count" role="status"></span><label><input type="checkbox" id="pending"> Unreviewed only</label></div>
+<section id="grid"></section><p id="empty" hidden>Everything in this selection has been reviewed.</p></main>
+<script>
+const works=[
+  {
+    "composer": "Mozart",
+    "title": "Symphony No. 17",
+    "year": 1772,
+    "movement": "K. 129 · II. Andante",
+    "performer": "Northern Chamber Orchestra · Nicholas Ward",
+    "note": "An early slow movement to set beside the very different Andante of No. 40.",
+    "group": "Symphonies",
+    "apple": "https://music.apple.com/us/song/944060383",
+    "history": "https://kv.mozarteum.at/en/work/symphony-in-g-2403"
+  },
+  {
+    "composer": "Mozart",
+    "title": "Symphony No. 29",
+    "year": 1774,
+    "movement": "K. 201 · I. Allegro moderato",
+    "performer": "English Chamber Orchestra · Benjamin Britten",
+    "note": "The violins drop an octave, then climb back by small steps.",
+    "group": "Symphonies",
+    "apple": "https://music.apple.com/us/song/1452507036",
+    "history": "https://www.themorgan.org/exhibitions/online/mozart/412"
+  },
+  {
+    "composer": "Mozart",
+    "title": "Symphony No. 36 “Linz”",
+    "year": 1783,
+    "movement": "K. 425 · I. Adagio – Allegro spiritoso",
+    "performer": "Tbilisi Symphony Orchestra · Vakhtang Kakhidze",
+    "note": "A grand slow introduction. Compare the weight of the opening with the Prague Symphony.",
+    "group": "Symphonies",
+    "apple": "https://music.apple.com/us/song/527512080",
+    "history": "https://www.laphil.com/works/symphony-no-36-linz"
+  },
+  {
+    "composer": "Mozart",
+    "title": "Symphony No. 38 “Prague”",
+    "year": 1786,
+    "movement": "K. 504 · III. Presto",
+    "performer": "NDR Radiophilharmonie · Andrew Manze",
+    "note": "A finale with the timing of a conversation in a comic opera.",
+    "group": "Symphonies",
+    "apple": "https://music.apple.com/us/song/1698680102",
+    "history": "https://kv.mozarteum.at/de/work/sinfonie-in-d-5901"
+  },
+  {
+    "composer": "Mozart",
+    "title": "Symphony No. 40",
+    "year": 1788,
+    "movement": "K. 550 · II. Andante",
+    "performer": "Orchestra of the 18th Century · Frans Brüggen",
+    "note": "Tiny pairs of notes pass between players. A way into the work beyond its famous opening.",
+    "group": "Symphonies",
+    "apple": "https://music.apple.com/us/song/1452354405",
+    "history": "https://www.laphil.com/works/symphony-no-40-in-g-minor-k-550"
+  },
+  {
+    "composer": "Haydn",
+    "title": "Symphony No. 94 “Surprise”",
+    "year": 1791,
+    "movement": "Hob. I:94 · II. Andante",
+    "performer": "Academy of Ancient Music · Christopher Hogwood",
+    "note": "A quiet tune, a sudden orchestral chord and then a set of variations on that same simple tune.",
+    "group": "Symphonies",
+    "apple": "https://music.apple.com/us/song/1452165714",
+    "history": "https://www.kammerphilharmonie.com/en/haydn/haydn-vol-ii/"
+  },
+  {
+    "composer": "Tchaikovsky",
+    "title": "Symphony No. 4",
+    "year": 1878,
+    "movement": "Op. 36 · III. Scherzo",
+    "performer": "Orchestre de Paris · Seiji Ozawa",
+    "note": "A whole string section playing pizzicato. Compare its attack with the two French quartets.",
+    "group": "Symphonies",
+    "apple": "https://music.apple.com/us/song/1774578210",
+    "history": "https://en.tchaikovsky-research.net/pages/Fourth_Symphony"
+  },
+  {
+    "composer": "Bruckner",
+    "title": "Symphony No. 8",
+    "year": 1890,
+    "movement": "WAB 108 · II. Scherzo",
+    "performer": "Bavarian Radio Symphony Orchestra · Mariss Jansons",
+    "note": "This performance uses the revised 1890 score. The first version dates to 1887.",
+    "group": "Symphonies",
+    "apple": "https://music.apple.com/us/song/1382435599",
+    "history": "https://www.mwv.at/en/content/show/33-SymphonyNo8inCminor/"
+  },
+  {
+    "composer": "Mahler",
+    "title": "Symphony No. 6",
+    "year": 1904,
+    "movement": "Andante moderato",
+    "performer": "MusicAeterna · Teodor Currentzis",
+    "note": "A lyrical counterweight to the outer movements. The placement of the Andante varies between performances.",
+    "group": "Symphonies",
+    "apple": "https://music.apple.com/us/song/1438253996",
+    "history": "https://www.mahlerfoundation.org/mahler/compositions/symphony-no-6/symphony-no-6-history/"
+  },
+  {
+    "composer": "Sibelius",
+    "title": "Symphony No. 5",
+    "year": 1919,
+    "movement": "Op. 82 · III. Allegro molto",
+    "performer": "Oslo Philharmonic · Klaus Mäkelä",
+    "note": "Use the final revision. Compare the quick string motion with the much slower sweep of the horns.",
+    "group": "Symphonies",
+    "apple": "https://music.apple.com/us/song/1606953289",
+    "history": "https://www.bso.org/works/symphony-no-5-sibelius"
+  },
+  {
+    "composer": "Mozart",
+    "title": "String Quartet No. 15",
+    "year": 1783,
+    "movement": "K. 421 · II. Andante",
+    "performer": "Quatuor Ébène",
+    "note": "The slow movement of this D minor quartet opens in F major. Listen for how often the four players trade roles.",
+    "group": "String quartets",
+    "apple": "https://music.apple.com/us/song/693454150",
+    "history": "https://kv.mozarteum.at/en/work/quartet-in-d-minor-for-2-violins-viola-and-violoncello-5151"
+  },
+  {
+    "composer": "Mozart",
+    "title": "String Quartet No. 19 “Dissonance”",
+    "year": 1785,
+    "movement": "K. 465 · I. Adagio – Allegro",
+    "performer": "Salomon Quartet",
+    "note": "The slow introduction stacks one entrance on top of another before the harmony settles into C major.",
+    "group": "String quartets",
+    "apple": "https://music.apple.com/us/song/1736497767",
+    "history": "https://www.mozarthausvienna.at/en/geschichte-des-hauses"
+  },
+  {
+    "composer": "Haydn",
+    "title": "The Lark",
+    "year": 1790,
+    "movement": "Op. 64 No. 5 · IV. Vivace",
+    "performer": "Hagen Quartett",
+    "note": "The finale trades the first movement’s soaring violin for a headlong chase.",
+    "group": "String quartets",
+    "apple": "https://music.apple.com/us/song/1452557466",
+    "history": "https://users.sussex.ac.uk/~cjd/WebProgNotes/pdfs/HaydnOp64no5Lark.pdf#page=1"
+  },
+  {
+    "composer": "Borodin",
+    "title": "String Quartet No. 2",
+    "year": 1881,
+    "movement": "I. Allegro moderato",
+    "performer": "Borodin Quartet",
+    "note": "The cello gets the first long line. The first violin takes it up in a different register.",
+    "group": "String quartets",
+    "apple": "https://music.apple.com/us/song/1452699111",
+    "history": "https://chambermusicsociety.org/about-the-music/compositions/borodin-string-quartet-2"
+  },
+  {
+    "composer": "Debussy",
+    "title": "String Quartet",
+    "year": 1893,
+    "movement": "Op. 10 · II. Assez vif et bien rythmé",
+    "performer": "Belcea Quartet",
+    "note": "A plucked texture and a viola tune make an especially close comparison with Ravel.",
+    "group": "String quartets",
+    "apple": "https://music.apple.com/us/song/1829569616",
+    "history": "https://en.wikipedia.org/wiki/String_Quartet_%28Debussy%29"
+  },
+  {
+    "composer": "Ravel",
+    "title": "String Quartet",
+    "year": 1903,
+    "movement": "M. 35 · II. Assez vif, très rythmé",
+    "performer": "Juilliard String Quartet",
+    "note": "Pair this with Debussy and follow the competing groups of two and three.",
+    "group": "String quartets",
+    "apple": "https://music.apple.com/us/song/1570083942",
+    "history": "https://www.chambermusicsociety.org/about-the-music/compositions/ravel-string-quartet"
+  },
+  {
+    "composer": "Schubert",
+    "title": "Piano Trio No. 2",
+    "year": 1827,
+    "movement": "D. 929 · II. Andante con moto",
+    "performer": "Beaux Arts Trio",
+    "note": "The piano walks while the cello sings. The tune returns in the finale.",
+    "group": "Piano & strings",
+    "apple": "https://music.apple.com/us/song/1452591902",
+    "history": "https://en.wikipedia.org/wiki/List_of_compositions_by_Franz_Schubert_%281827%29"
+  },
+  {
+    "composer": "Mendelssohn",
+    "title": "Piano Trio No. 1",
+    "year": 1839,
+    "movement": "Op. 49 · III. Scherzo",
+    "performer": "Mendelssohn Piano Trio",
+    "note": "Short strokes and quick exchanges make three players sound like a much larger ensemble.",
+    "group": "Piano & strings",
+    "apple": "https://music.apple.com/us/song/400677175",
+    "history": "https://www.ronregev.com/mendelssohn/pdf/RegevEditionScore.pdf#page=3"
+  },
+  {
+    "composer": "Robert Schumann",
+    "title": "Piano Quartet",
+    "year": 1842,
+    "movement": "Op. 47 · III. Andante cantabile",
+    "performer": "Glenn Gould · Robert Mann · Raphael Hillyer · Claus Adam",
+    "note": "The cello has to tune its bottom string down to B-flat for the end of this movement.",
+    "group": "Piano & strings",
+    "apple": "https://music.apple.com/us/song/201044656",
+    "history": "https://en.wikipedia.org/wiki/Piano_Quartet_%28Schumann%29"
+  },
+  {
+    "composer": "Clara Schumann",
+    "title": "Piano Trio",
+    "year": 1846,
+    "movement": "Op. 17 · III. Andante",
+    "performer": "Daichi Nakamura · Rei Tsujimoto · Takashi Sato",
+    "note": "Compare the way the piano hands the melody to the strings with Robert’s quartet four years earlier.",
+    "group": "Piano & strings",
+    "apple": "https://music.apple.com/us/song/1726861453",
+    "history": "https://en.wikipedia.org/wiki/Piano_Trio_%28Clara_Schumann%29"
+  },
+  {
+    "composer": "Brahms",
+    "title": "Cello Sonata No. 1",
+    "year": 1865,
+    "movement": "Op. 38 · I. Allegro non troppo",
+    "performer": "Mstislav Rostropovich · Rudolf Serkin",
+    "note": "Notice how the piano leaves room for the low cello, even when both players are in the same register.",
+    "group": "Piano & strings",
+    "apple": "https://music.apple.com/us/song/1452178661",
+    "history": "https://www.henle.de/media/50/29/64/1697725787/1134-1697725787-sync.pdf#page=2"
+  },
+  {
+    "composer": "Dvořák",
+    "title": "Piano Quintet No. 2",
+    "year": 1887,
+    "movement": "Op. 81 · I. Allegro ma non tanto",
+    "performer": "Emerson String Quartet · Menahem Pressler",
+    "note": "Another quiet cello entrance over piano. Compare it with the opening of the Brahms sonata.",
+    "group": "Piano & strings",
+    "apple": "https://music.apple.com/us/song/1452242884",
+    "history": "https://chambermusicsociety.org/about-the-music/compositions/dvorak-piano-quintet-2"
+  }
+];
+const key='flashbacks-listening-room-v1', $=s=>document.querySelector(s);
+let choices={},group='All';
+try{choices=JSON.parse(localStorage.getItem(key))||{}}catch{}
+function report(){
+ const votes=works.map(w=>choices[w.apple]);
+ $('#count').textContent=votes.filter(Boolean).length+' of '+works.length+' reviewed · '+votes.filter(x=>x==='keep').length+' keep · '+votes.filter(x=>x==='replace').length+' replace';
+}
+for(const g of ['All',...new Set(works.map(w=>w.group))]){
+ const b=document.createElement('button');b.textContent=g;b.onclick=()=>{group=g;render()};$('nav').append(b)
+}
+function render(){
+ document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.textContent===group));
+ $('#grid').replaceChildren();
+ for(const w of works){
+ if((group!=='All'&&w.group!==group)||($('#pending').checked&&choices[w.apple]))continue;
+ const a=document.createElement('article');
+ a.innerHTML='<div class="year"><a target="_blank" rel="noopener" href="'+w.history+'">'+w.year+' ↗</a>　'+w.composer.toUpperCase()+'</div><h2>'+w.title+'</h2><div>'+w.movement+'</div><div class="by">'+w.performer+'</div><p>'+w.note+'</p><div class="foot"><a href="'+w.apple+'" target="_blank" rel="noopener">Open in Apple Music ↗</a><select aria-label="Review '+w.composer+' '+w.title+'"><option value="">Unreviewed</option><option value="keep">Keep</option><option value="replace">Replace</option><option value="maybe">Revisit</option></select></div>';
+ const sel=a.querySelector('select');a.dataset.vote=sel.value=choices[w.apple]||'';
+ sel.onchange=()=>{choices[w.apple]=a.dataset.vote=sel.value;try{localStorage.setItem(key,JSON.stringify(choices))}catch{}report();if($('#pending').checked)render()};
+ $('#grid').append(a);
+ }
+ $('#empty').hidden=!!$('#grid').childElementCount;report()
+}
+$('#pending').onchange=render;
+$('#save').onclick=()=>{
+ const list=works.map(w=>({...w,decision:choices[w.apple]||'unreviewed'}));
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(list,null,2)],{type:'application/json'}));a.download='Flashbacks-review.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000)
+};
+render();
+</script></html>

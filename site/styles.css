@@ -199,3 +199,7 @@ dialog input{width:100%}
 @media(max-width:560px){#b-create{width:100%}#builder .chip{font-size:14px;padding:9px 12px}}
 .build-action .b-status strong{display:block;font-weight:600;font-size:16px;color:var(--gold2);margin-bottom:2px}
 .build-action .b-status:has(strong){font-size:13px;color:var(--muted)}
+
+/* Keep attribution quiet while leaving work and performer links at full size. */
+.source-note{display:block;font-size:11px;font-style:italic;line-height:1.45;margin-top:4px}
+.room-link{font-size:13px;color:var(--muted);margin:4px 0 16px}
