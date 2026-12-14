@@ -3,7 +3,9 @@
 Listen to anonymous excerpts and arrange them by composition date. Practice includes a six-work Symphonies shortcut. The [set builder](https://musical-flashbacks.netlify.app/build) offers six or ten works and optional historical moments.
 
 - **Live:** https://musical-flashbacks.netlify.app
+- **Set builder:** https://musical-flashbacks.netlify.app/build
 - **Orchestral mode:** https://musical-flashbacks.netlify.app/?mode=orchestral
+- **Preview (try changes before they go live):** https://preview--musical-flashbacks.netlify.app
 
 ## Project layout
 
@@ -42,3 +44,23 @@ Use Build a set → Advanced options → Pick six works for a fixed selection wi
 Hear them again compares a reversed pair, prioritizing small year gaps, or the closest musical pair when all excerpts were in order. Historical moments never enter the comparison. Teaching mode in How to play adds a discussion question locally.
 
 The builder opens in automatic mode even after a manual challenge. Any period is the initial default. A 10, 15 or 30 year limit applies to all cards including historical moments. Eligible works are the union of feasible draws. The reveal shows the actual date range of the round.
+
+## Workflow: preview first, then go live
+
+| Branch    | Who sees it | Address |
+|-----------|-------------|---------|
+| `preview` | just us, for testing | https://preview--musical-flashbacks.netlify.app |
+| `main`    | everyone (the live site) | https://musical-flashbacks.netlify.app |
+
+1. Make changes on the `preview` branch and test them locally.
+2. Push `preview`. Netlify builds the preview address within about a minute. Try it on the iPad.
+3. Repeat until happy. Batch several fixes together.
+4. Go live by merging into `main` (one production deploy, 15 Netlify credits):
+
+```bash
+git switch main && git merge --ff-only preview && git push && git switch preview
+```
+
+Share links made on the preview site point at the preview address, so send friends links from the live site.
+
+Pull requests aimed at `main` also get a free preview link (`deploy-preview-N--musical-flashbacks.netlify.app`).
