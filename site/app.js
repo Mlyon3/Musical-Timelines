@@ -359,7 +359,7 @@ function render() {
       summary + '</div><p class="sub">' + detail +
       (first && first.pairs !== r.pairs ? ' · First try ' + first.pairs + '/' + total : '') + '</p>' +
       '<p class="sub actual-span">This round · ' + yearRange(es.map(workOf)) + '</p>' +
-      (guessing ? '<p class="identified">' + named + ' of ' + music.length + ' composer guesses correct</p>' : '') + vs +
+      (guessing && music.some(e => g.guesses?.[e.id]) ? '<p class="identified">' + named + ' of ' + music.length + ' composer guesses correct</p>' : '') + vs +
       '<div class="chronology"><div class="chron-head"><span>Earliest to latest</span><span>Your placement</span></div>' +
       correct.map((id, i) => {
         const e = byId.get(id), w = workOf(e), delta = g.order.indexOf(id) - i, dist = Math.abs(delta);

@@ -84,3 +84,10 @@ for (const span of [10,15,30]) for(const size of [6,10]) for(const moments of [f
   }
 }
 console.log(checked,'bounded draws passed,',infeasible,'impossible combinations rejected');
+assert.equal(freshGame(ids).guessOn, true);
+assert.equal(restoreGame({order: ids, submitted: false},ids).guessOn, true);
+const paused = restoreGame({...attempt,guessOn:false},ids);
+assert.equal(paused.guessOn,false);
+assert.deepEqual(paused.guesses,attempt.guesses);
+assert.equal(freshGame(ids).guessOn,true);
+console.log('New round defaults, legacy saves and per-round opt-out passed.');

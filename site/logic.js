@@ -25,7 +25,7 @@ function freshGame(initialOrder) {
         order: [...initialOrder],
         submitted: false,
         heard: [],
-        guessOn: false, guesses: {},
+        guessOn: true, guesses: {},
         notesByExcerptId: {},
     };
 }
@@ -42,7 +42,7 @@ function restoreGame(raw, initialOrder) {
     return {
         order: s.order,
         submitted: s.submitted,
-        guessOn: s.guessOn === true,
+        guessOn: s.guessOn !== false,
         guesses: Object.fromEntries(initialOrder.filter(id => typeof s.guesses?.[id] === 'string')
             .map(id => [id, s.guesses[id].slice(0, 60)])),
         heard: Array.isArray(s.heard)
