@@ -12,12 +12,3 @@
   from = "/build/"
   to = "/index.html"
   status = 200
-
-[context.deploy-preview]
-  command = """
-    if [ "$REVIEW_ID" = "1" ]; then
-      python3 tools/add_symphonies.py --refresh --listening-room
-    else
-      python3 tools/add_symphonies.py --refresh
-    fi
-  """

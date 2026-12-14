@@ -202,4 +202,3 @@ dialog input{width:100%}
 
 /* Keep attribution quiet while leaving work and performer links at full size. */
 .source-note{display:block;font-size:11px;font-style:italic;line-height:1.45;margin-top:4px}
-.room-link{font-size:13px;color:var(--muted);margin:4px 0 16px}

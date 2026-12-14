@@ -6,23 +6,6 @@ from urllib.request import urlopen
 
 root = Path(__file__).resolve().parents[1]
 rows = json.loads((root/'tools/symphonies.json').read_text())
-# The educational edition is enabled only on the designated deploy preview.
-if '--listening-room' in sys.argv:
-    page = (root/'site/listening/index.html').read_text()
-    works, _ = json.JSONDecoder().raw_decode(page.split('const works=', 1)[1])
-    assert len(works) == len({w['apple'] for w in works}) == 22
-    names = {'clara-schumann': 'Clara Schumann', 'debussy': 'Claude Debussy',
-             'ravel': 'Maurice Ravel', 'borodin': 'Alexander Borodin'}
-    for w in works:
-        symphony = w['group'] == 'Symphonies'
-        rows.append(dict(id=w['id'], composer=w['composerId'],
-            fullName=names.get(w['composerId'], w['composer']), name=w['composer'],
-            title=w['title'], year=w['year'], catalogue=w['movement'],
-            appleId=int(w['apple'].rsplit('/',1)[1]), performer=w['performer'],
-            chapter='', story=w['note'], source=w['history'],
-            ensemble='orchestral' if symphony else 'chamber',
-            subtitle={'Symphonies':'Symphony', 'String quartets':'String quartet',
-                      'Piano & strings':'Piano & strings'}[w['group']]))
 target = root/'site/catalog-library.js'
 raw = target.read_text()
 cat = json.loads(raw[raw.index('{'):raw.rindex('}')+1])
@@ -43,8 +26,6 @@ if '--refresh' in sys.argv:
                 tracks.setdefault(tid, t)
         except (OSError, ValueError) as err:
             print('Keeping runtime lookup for', country, err)
-if '--listening-room' in sys.argv:
-    next(c for c in cat['composers'] if c['id']=='schumann')['name']='Robert Schumann'
 for r in rows:
     ensemble = r.get('ensemble', 'orchestral')
     cid, wid, tid = r['composer'], r['id'], r['appleId']
@@ -57,7 +38,8 @@ for r in rows:
         work['genre'] = 'symphony'
     cat['works'].append(dict(**work, composerId=cid, ensemble=ensemble))
     old = saved.get(wid, {})
-    if old and old.get('appleId') != tid:
+    # A recording may be swapped in place (same work and year) only when declared with 'replaces'.
+    if old and old.get('appleId') not in (tid, r.get('replaces')):
         raise ValueError('Version the new recording before changing '+wid)
     url = tracks.get(tid, {}).get('previewUrl') or old.get('audioPath')
     link = 'https://music.apple.com/us/song/'+str(tid)

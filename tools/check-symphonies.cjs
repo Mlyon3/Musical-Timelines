@@ -5,10 +5,9 @@ const app=fs.readFileSync('site/app.js','utf8');
 vm.runInThisContext("const totalPairs=n=>n*(n-1)/2;const state={familiarity:{}};const libCatalog=window.CATALOG_LIB;"+app.slice(app.indexOf('function validBuild'),app.indexOf('const firstVisit'))+app.slice(app.indexOf('const ENSEMBLES'),app.indexOf('function buildAndPlay')));
 const cfg={ensembles:['symphony'],composers:CATALOG_LIB.composers.map(c=>c.id),size:6,moments:false};
 const pool=builderPool(cfg);
-const expanded = process.argv.includes('--listening-room');
-assert.equal(pool.length,expanded ? 55 : 45);
-assert.equal(new Set(pool.map(w=>w.year)).size,expanded ? 46 : 37);
-assert.equal(builderPool({...cfg,ensembles:['orchestral']}).length,expanded ? 77 : 67);
+assert.equal(pool.length,45);
+assert.equal(new Set(pool.map(w=>w.year)).size,37);
+assert.equal(builderPool({...cfg,ensembles:['orchestral']}).length,67);
 assert.throws(()=>buildDefinition({...cfg,size:10,composers:['beethoven']}));
 const cats={'library-1':CATALOG_LIB};
 for(const size of [6,10]) for(let i=0;i<500;i++){
@@ -51,7 +50,7 @@ assert.deepEqual(decodeSet(encodeSet(legacy),cats).initialOrder,legacy.initialOr
 console.log('Manual sets, year collisions, replay pairs and retired works passed.');
 
 assert.equal(yearRange(builderPool(DEFAULT_BUILD)), '87 years · 1800–1887');
-assert.equal(yearRange(pool),expanded ? '147 years · 1772–1919' : '127 years · 1782–1909');
+assert.equal(yearRange(pool),'127 years · 1782–1909');
 assert.equal(validBuild({...cfg,span:99}).span,0);
 assert.equal(validBuild({...cfg,span:10}).span,10);
 const boundary = [1800,1801,1803,1806,1808,1810,1899].map(year=>({year}));
@@ -92,26 +91,3 @@ assert.equal(paused.guessOn,false);
 assert.deepEqual(paused.guesses,attempt.guesses);
 assert.equal(freshGame(ids).guessOn,true);
 console.log('New round defaults, legacy saves and per-round opt-out passed.');
-
-if(expanded){
-  const candidates=JSON.parse(fs.readFileSync('site/listening/index.html','utf8').split('const works=')[1].split(';\nconst key=')[0]);
-  const chamber=builderPool({...cfg,ensembles:['chamber']});
-  assert.equal(chamber.length,49);
-  assert.equal(new Set(CATALOG_LIB.composers.map(c=>c.name)).size,19);
-  assert.equal(new Set(CATALOG_LIB.works.map(w=>w.id)).size,CATALOG_LIB.works.length);
-  for(const w of candidates){
-    const found=[...pool,...chamber].find(x=>x.id===w.id);
-    assert.equal(found.year,w.year);
-    assert.equal(excerptFor(found).trackViewUrl,w.apple);
-    assert.equal(excerptFor(found).provider,'apple');
-    const picks=[w.id];
-    const years=new Set([w.year]);
-    for(const item of pool){
-      if(!years.has(item.year)){years.add(item.year);picks.push(item.id)}
-      if(picks.length===6)break;
-    }
-    const set=buildDefinition({manual:true,picks});
-    assert.deepEqual(decodeSet(encodeSet(set),cats).initialOrder,set.initialOrder);
-  }
-  console.log('All 22 recording links, composer labels and shared rounds passed.');
-}

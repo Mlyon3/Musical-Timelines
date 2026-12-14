@@ -19,11 +19,12 @@
     "title": "Symphony No. 4",
     "year": 1900,
     "catalogue": "G major · I. Bedächtig, nicht eilen",
-    "appleId": 526958012,
-    "performer": "New York Philharmonic & Leonard Bernstein",
+    "appleId": 1689612001,
+    "performer": "Royal Concertgebouw Orchestra & Leonard Bernstein",
     "chapter": "A symphony written backwards",
     "story": "The ending came first. Mahler wrote a song about a child’s idea of heaven in 1892, then built a symphony around it years later. He completed the draft in 1900 and continued work on the score in 1901.",
-    "source": "https://www.mahlerfoundation.org/mahler/compositions/symphony-no-4/"
+    "source": "https://www.mahlerfoundation.org/mahler/compositions/symphony-no-4/",
+    "replaces": 526958012
   },
   {
     "id": "mahler-symphony-5",
@@ -241,11 +242,12 @@
     "title": "Symphony No. 9",
     "year": 1909,
     "catalogue": "D major · I. Andante comodo",
-    "appleId": 694083946,
-    "performer": "Berlin Philharmonic & Sir John Barbirolli",
+    "appleId": 1452221429,
+    "performer": "Berlin Philharmonic & Herbert von Karajan",
     "chapter": "A beginning in fragments",
     "story": "A broken rhythm, a few notes from the harp, a call from a horn. The opening seems to gather itself almost by accident. Mahler finished the orchestral draft in 1909 and prepared the fair copy in New York the following year. He never heard the premiere.",
-    "source": "https://www.mahlerfoundation.org/mahler/compositions/symphony-no-9/symphony-no-9-history/"
+    "source": "https://www.mahlerfoundation.org/mahler/compositions/symphony-no-9/symphony-no-9-history/",
+    "replaces": 694083946
   },
   {
     "id": "tchaikovsky-symphony-6",
