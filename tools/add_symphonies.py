@@ -1,11 +1,11 @@
-"""Merge the pinned symphonies without changing the original recordings."""
+"""Merge the pinned symphonies and chamber additions without changing the original recordings."""
 import json
 from pathlib import Path
 import sys
 from urllib.request import urlopen
 
 root = Path(__file__).resolve().parents[1]
-rows = json.loads((root/'tools/symphonies.json').read_text())
+rows = [r for f in ['symphonies.json', 'chamber.json'] for r in json.loads((root/'tools'/f).read_text())]
 target = root/'site/catalog-library.js'
 raw = target.read_text()
 cat = json.loads(raw[raw.index('{'):raw.rindex('}')+1])
@@ -48,4 +48,7 @@ for r in rows:
         trackViewUrl=link, audioPath=url, audioSource=url, sourcePage=link,
         license='Preview courtesy of iTunes', licenseUrl=link, clipLicense='Apple Music preview',
         modifications='First 25 seconds of the streamed preview.', excerptStart=0, excerptDuration=25))
+# With Clara Schumann in the library, name Robert in full.
+if any(c['id'] == 'clara-schumann' for c in cat['composers']):
+    next(c for c in cat['composers'] if c['id'] == 'schumann')['name'] = 'Robert Schumann'
 target.write_text('window.CATALOG_LIB='+json.dumps(cat,ensure_ascii=False,separators=(',',':'))+';\n')
