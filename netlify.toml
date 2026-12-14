@@ -12,3 +12,8 @@
   from = "/build/"
   to = "/index.html"
   status = 200
+
+# This draft PR publishes only the editorial listening page. Remove before merging.
+[context.deploy-preview]
+  publish = "listening"
+  command = "echo 'Listening room only'"
