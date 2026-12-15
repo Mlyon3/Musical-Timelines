@@ -94,5 +94,41 @@
     "chapter": "A pilgrim’s long journey",
     "story": "Vaughan Williams spent years turning John Bunyan’s The Pilgrim’s Progress into a stage work. Music from that project found its way into the Fifth Symphony in 1943, eight years before the curtain rose on the finished drama.",
     "source": "https://www.rvwsociety.com/wp-content/uploads/2021/05/Repertoire-guide-April-2021.pdf#page=35"
+  },
+  {
+    "id": "vaughanwilliams-symphony-3",
+    "composer": "vaughanwilliams",
+    "fullName": "Ralph Vaughan Williams",
+    "name": "Vaughan Williams",
+    "title": "Symphony No. 3, ‘A Pastoral Symphony’",
+    "year": 1921,
+    "catalogue": "A Pastoral Symphony · I. Molto moderato",
+    "chapter": "A landscape in wartime",
+    "story": "Part of the landscape behind this symphony was in France, where Vaughan Williams served with an ambulance unit during the First World War. He carried the idea home and completed the score in 1921.",
+    "source": "https://www.philipnauman.com/diss/by_comp-b.php?piece_id=143"
+  },
+  {
+    "id": "nielsen-symphony-5",
+    "composer": "nielsen",
+    "fullName": "Carl Nielsen",
+    "name": "Nielsen",
+    "title": "Symphony No. 5",
+    "year": 1922,
+    "catalogue": "Op. 50 · I. Tempo giusto",
+    "chapter": "Nine days to spare",
+    "story": "Nielsen dated the fair copy of his Fifth Symphony 15 January 1922. Just nine days later he stood in front of the orchestra in Copenhagen to conduct the premiere.",
+    "source": "https://www.kb.dk/dcm/cnw/document.xq?doc=cnw0029.xml"
+  },
+  {
+    "id": "sibelius-symphony-7",
+    "composer": "sibelius",
+    "fullName": "Jean Sibelius",
+    "name": "Sibelius",
+    "title": "Symphony No. 7",
+    "year": 1924,
+    "catalogue": "C major, Op. 105 · Adagio",
+    "chapter": "A symphony in disguise",
+    "story": "When Sibelius conducted the premiere in Stockholm in 1924, the programme called this single movement Fantasia sinfonica. Only after a further performance in Copenhagen did he decide that it belonged among his numbered symphonies.",
+    "source": "https://www.laphil.com/works/symphony-no-7-in-c-major-op-105"
   }
 ]
