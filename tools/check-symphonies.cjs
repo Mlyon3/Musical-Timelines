@@ -2,7 +2,7 @@ const fs=require('fs'),vm=require('vm'),assert=require('assert/strict');
 global.window=global;
 for(const file of ['catalog','catalog-library','catalog-orchestral','logic'])vm.runInThisContext(fs.readFileSync('site/'+file+'.js','utf8'));
 const app=fs.readFileSync('site/app.js','utf8');
-vm.runInThisContext("const totalPairs=n=>n*(n-1)/2;const state={familiarity:{}};const libCatalog=window.CATALOG_LIB;"+app.slice(app.indexOf('function validBuild'),app.indexOf('const firstVisit'))+app.slice(app.indexOf('const ENSEMBLES'),app.indexOf('function buildAndPlay')));
+vm.runInThisContext("const totalPairs=n=>n*(n-1)/2;const state={familiarity:{},definitions:[]};const libCatalog=window.CATALOG_LIB;"+app.slice(app.indexOf('function validBuild'),app.indexOf('const firstVisit'))+app.slice(app.indexOf('const ENSEMBLES'),app.indexOf('function buildAndPlay')));
 const cfg={ensembles:['symphony'],composers:CATALOG_LIB.composers.map(c=>c.id),size:6,moments:false};
 const pool=builderPool(cfg);
 assert.equal(pool.length,45);
@@ -12,7 +12,7 @@ assert.throws(()=>buildDefinition({...cfg,size:10,composers:['beethoven']}));
 const cats={'library-1':CATALOG_LIB};
 for(const size of [6,10]) for(let i=0;i<500;i++){
 const d=buildDefinition(validBuild({...cfg,size}));
-const pieces=d.excerpts.map(e=>pool.find(w=>excerptFor(w).id===e.id));
+const pieces=resolveExcerpts(CATALOG_LIB,d).map(e=>pool.find(w=>w.id===e.workId));
 assert.equal(new Set(pieces.map(w=>w.year)).size,size);
 assert.equal(new Set(pieces.map(w=>w.composerId)).size,size);
 assert.deepEqual(decodeSet(encodeSet(d),cats).initialOrder,d.initialOrder);
@@ -38,7 +38,7 @@ assert.deepEqual(restoreGame(JSON.parse(JSON.stringify(attempt)),ids),attempt);
 console.log('Catalog, restored composer guesses and shared links passed.');
 const handpicked = {manual:true,picks:['mahler-symphony-9','bruckner-symphony-7','tchaikovsky-symphony-6','dvorak-symphony-8','mahler-symphony-4','beethoven-symphony-8']};
 const fixed=buildDefinition(validBuild(handpicked));
-assert.deepEqual(new Set(fixed.excerpts.map(e=>e.id)),new Set(handpicked.picks.map(x=>x+'-a')));
+assert.deepEqual(new Set(resolveExcerpts(CATALOG_LIB,fixed).map(e=>e.workId)),new Set(handpicked.picks));
 assert.deepEqual(decodeSet(encodeSet(fixed),cats).initialOrder,fixed.initialOrder);
 assert.throws(()=>buildDefinition({...handpicked,picks:[...handpicked.picks.slice(0,5),'dvorak-new-world']}));
 const tracks=[{id:'a',year:1800},{id:'b',year:1821},{id:'c',year:1822}];
@@ -122,4 +122,36 @@ console.log('Composer filters and selection summaries passed.');
   }
   assert.throws(() => scoreOrder([...'ABCDEE'], correct));
   console.log('Timeline sequences, moves and pair scores passed.');
+}
+
+// Draw once per work, reuse on replay, rotate only for a new definition.
+{
+  const variants=CATALOG_LIB.excerpts.filter(e=>e.alternate);
+  assert.equal(variants.length,9);
+  for(const alt of variants){
+    const w=pool.find(w=>w.id===alt.workId);
+    const primary=excerptFor(w);
+    assert.notEqual(primary.id,alt.id);
+    assert.ok(primary.catalogue && alt.catalogue && alt.history.story && alt.history.source);
+    const picks=[w];
+    for (const other of pool) {
+      if(picks.length<6 && !picks.some(p=>p.year===other.year)) picks.push(other);
+    }
+    const manual={manual:true,picks:picks.map(p=>p.id)};
+    const a=buildDefinition(manual);
+    state.definitions.push(a);
+    const b=buildDefinition(manual);
+    const ref=d=>d.excerpts.find(e=>e.id===primary.id||e.id===alt.id);
+    assert.deepEqual(new Set([ref(a).id,ref(b).id]),new Set([primary.id,alt.id]));
+    for(const d of [a,b]){
+      const decoded=decodeSet(encodeSet(d),cats);
+      assert.deepEqual(decoded.excerpts,d.excerpts);
+      assert.deepEqual(decoded.initialOrder,d.initialOrder);
+      assert.deepEqual(restoreCollection({...emptyCollection(),definitions:[d]},cats).definitions[0].excerpts,d.excerpts);
+    }
+    const repeated={...a,excerpts:[...a.excerpts,ref(b)],initialOrder:[...a.initialOrder,ref(b).id]};
+    assert.throws(()=>validateDefinition(repeated,cats),/distinct works/);
+    state.definitions.length=0;
+  }
+  console.log('Movement rotation, duplicate rejection, replay and exact links passed.');
 }

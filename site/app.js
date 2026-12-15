@@ -387,6 +387,7 @@ function render() {
   const order = g.submitted ? correct : g.order;
   $('cards').innerHTML = order.map((id, i) => {
     const e = byId.get(id), w = workOf(e), L = letter(d, id), heard = g.heard.includes(id), ev = isEvent(e);
+    const history = e.history || w;
     const label = g.submitted || ev ? w.title : 'Excerpt ' + L;
     const ja = ev && w.titleJa ? '<p class="ja" lang="ja">' + esc(w.titleJa) + '</p>' : '';
     if (!g.submitted && ev) {
@@ -429,16 +430,16 @@ function render() {
     return '<li class="card result ' + grade + '" data-id="' + esc(id) + '"><div class="cardtop">' +
       '<span class="pos">' + w.year + '</span>' +
       '<span class="badge heard">' + L + '</span>' +
-      '<div class="desc"><h2>' + esc(w.title) + '</h2><p>' + esc(composerOf(w.composerId).fullName + ' · ' + w.catalogue) + '</p></div>' + playBtn(id, w.title) + '</div>' +
+      '<div class="desc"><h2>' + esc(w.title) + '</h2><p>' + esc(composerOf(w.composerId).fullName + ' · ' + (e.catalogue || w.catalogue)) + '</p></div>' + playBtn(id, w.title) + '</div>' +
       '<p class="outcome ' + grade + '">' + vtxt + '</p>' +
       '<div class="tools"><span class="verdict">' + esc(e.subtitle) + '</span></div>' +
-      (w.chapter ? '<h3>' + esc(w.chapter) + '</h3>' : '') + '<p class="story">' + esc(w.story) + '</p>' +
+      (history.chapter ? '<h3>' + esc(history.chapter) + '</h3>' : '') + '<p class="story">' + esc(history.story) + '</p>' +
       (g.notesByExcerptId[id] ? '<p class="mynote">Your notes: ' + esc(g.notesByExcerptId[id]) + '</p>' : '') +
       (e.provider === 'apple'
         ? '<p class="credits">' + esc(e.performer) + ' · <a href="' + esc(e.trackViewUrl) + '" target="_blank" rel="noopener">Listen on Apple Music ↗</a></p></li>'
         : '<details class="credits"><summary>Recording &amp; sources</summary><p>' + esc(e.performer) + ' · ' +
       '<a href="' + esc(e.licenseUrl) + '" target="_blank" rel="noopener">' + esc(e.license) + '</a></p><p>' + esc(e.modifications) + '</p>' +
-      '<p><a href="' + esc(e.sourcePage) + '" target="_blank" rel="noopener">Recording source ↗</a> · <a href="' + esc(w.source) + '" target="_blank" rel="noopener">' + esc(w.sourceLabel || 'Work history') + ' ↗</a></p></details></li>');
+      '<p><a href="' + esc(e.sourcePage) + '" target="_blank" rel="noopener">Recording source ↗</a> · <a href="' + esc(history.source) + '" target="_blank" rel="noopener">' + esc(w.sourceLabel || 'Work history') + ' ↗</a></p></details></li>');
   }).join('');
   $('apple-credit').hidden = !g.submitted || !es.some(e => e.provider === 'apple');
 
@@ -663,7 +664,29 @@ const DEFAULT_BUILD = { span: 0, ensembles: ['orchestral'], composers: ['beethov
 let draft = null;
 const libWorks = () => libCatalog.works.filter(w => w.kind !== 'event' && !w.retired);
 const libEvents = () => libCatalog.works.filter(w => w.kind === 'event');
-const excerptFor = w => libCatalog.excerpts.find(e => e.workId === w.id);
+const movements = new Map();
+for (const e of libCatalog.excerpts) {
+  if (!movements.has(e.workId)) movements.set(e.workId, []);
+  movements.get(e.workId).push(e);
+}
+const excerptFor = w => movements.get(w.id)?.[0];
+function drawMovements(items, definitions) {
+  // Least recently drawn, randomising ties only. Saved definitions already
+  // carry exact references, so replay and link decoding never reroll a card.
+  const last = new Map();
+  definitions.forEach((d, i) => {
+    if (d.catalogVersion === libCatalog.version || d.catalogVersion === 'repertoire-1')
+      for (const e of d.excerpts) last.set(e.id, i);
+  });
+  return items.map(w => {
+    const options = movements.get(w.id);
+    if (options.length === 1) return options[0];
+    const age = e => Math.max(last.get(e.id) ?? -1, last.get(e.dailyId) ?? -1);
+    const oldest = Math.min(...options.map(age));
+    const candidates = options.filter(e => age(e) === oldest);
+    return candidates[Math.floor(Math.random() * candidates.length)];
+  });
+}
 function builderPool(cfg) {
   return libWorks().filter(w => (cfg.ensembles.includes(w.ensemble) || (w.genre === 'symphony' && cfg.ensembles.includes('symphony'))) && cfg.composers.includes(w.composerId) && excerptFor(w));
 }
@@ -877,8 +900,8 @@ function buildDefinition(cfg) {
   return customDefinition(items);
 }
 function customDefinition(items) {
-  const ex = items.map(excerptFor);
-  const correct = [...items].sort((a, b) => a.year - b.year).map(w => excerptFor(w).id);
+  const ex = drawMovements(items, state.definitions);
+  const correct = items.map((w,i) => ({year:w.year, id:ex[i].id})).sort((a,b) => a.year-b.year).map(x => x.id);
   let order, tries = 0;
   do { order = shuffled(ex.map(e => e.id)); } while (scoreOrder(order, correct).pairs > totalPairs(order.length) * 0.6 && ++tries < 50);
   return {

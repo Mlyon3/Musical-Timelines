@@ -1,0 +1,98 @@
+[
+  {
+    "workId": "beethoven-eroica",
+    "dailyId": "beethoven-eroica-recording",
+    "movement": "I. Allegro con brio",
+    "subtitle": "Symphony · First movement",
+    "chapter": "A year before the public premiere",
+    "story": "Beethoven put the finishing touches to the Eroica in 1804. Guests at private performances heard it that year, but the Viennese public had to wait until April 1805."
+  },
+  {
+    "workId": "beethoven-fifth",
+    "dailyId": "beethoven-fifth-recording",
+    "movement": "II. Andante con moto",
+    "subtitle": "Symphony · Second movement",
+    "chapter": "A December marathon",
+    "story": "Beethoven introduced the Fifth to Vienna in December 1808. It was only one part of a concert of his music that lasted about four hours.",
+    "source": "https://www.bso.org/works/beethoven-symphony-no-5"
+  },
+  {
+    "workId": "brahms-symphony1",
+    "dailyId": "brahms-symphony1-recording",
+    "movement": "III. Un poco allegretto e grazioso",
+    "subtitle": "Symphony · Third movement",
+    "story": "Brahms spent years working on his First Symphony. He was already 43 when it finally reached the concert hall in 1876."
+  },
+  {
+    "workId": "brahms-symphony2",
+    "dailyId": "brahms-symphony2-recording",
+    "movement": "II. Adagio non troppo",
+    "subtitle": "Symphony · Second movement",
+    "chapter": "A lakeside summer",
+    "story": "Brahms spent the summer of 1877 in Pörtschach, a village on an Austrian lake. He composed much of the Second there, and the Vienna Philharmonic gave its first performance that December.",
+    "source": "https://www.bso.org/works/brahms-symphony-no-2"
+  },
+  {
+    "workId": "brahms-symphony3",
+    "dailyId": "brahms-symphony3-recording",
+    "movement": "III. Poco allegretto",
+    "subtitle": "Symphony · Third movement",
+    "story": "Brahms wrote his Third Symphony in Wiesbaden in the summer of 1883. He gave it an unusual distinction among his symphonies by bringing every movement to a quiet close."
+  },
+  {
+    "workId": "brahms-symphony4",
+    "dailyId": "brahms-symphony4-recording",
+    "movement": "II. Andante moderato",
+    "subtitle": "Symphony · Second movement",
+    "story": "Brahms wrote his Fourth Symphony over two summers, in 1884 and 1885. He conducted the first performance himself in the small German town of Meiningen.",
+    "chapter": "A premiere in Meiningen"
+  },
+  {
+    "workId": "beethoven-symphony7",
+    "id": "beethoven-symphony7-iv",
+    "movement": "IV. Allegro con brio",
+    "subtitle": "Symphony · Finale",
+    "chapter": "A benefit in Vienna",
+    "story": "Beethoven dated the manuscript of his Seventh Symphony August 1812. He conducted its premiere at a charity concert at Vienna University in December 1813.",
+    "source": "https://www.beethoven.de/en/work/view/ag9iZWV0aG92ZW4tdml1cjNyEQsSBHdvcmsYgICAnIb7mgsM/",
+    "recording": {
+      "performer": "John Michel · Wikimedia Commons",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:JOHN_MICHEL_CELLO-BEETHOVEN_SYMPHONY_7_Finale.ogg",
+      "audioPath": "https://upload.wikimedia.org/wikipedia/commons/transcoded/e/e4/JOHN_MICHEL_CELLO-BEETHOVEN_SYMPHONY_7_Finale.ogg/JOHN_MICHEL_CELLO-BEETHOVEN_SYMPHONY_7_Finale.ogg.mp3",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+    }
+  },
+  {
+    "workId": "dvorak-new-world",
+    "id": "dvorak-new-world-iv",
+    "movement": "IV. Allegro con fuoco",
+    "subtitle": "Symphony · Finale",
+    "chapter": "A greeting from New York",
+    "story": "Dvořák wrote the symphony while running the National Conservatory of Music in New York. He was in the audience at Carnegie Hall when Anton Seidl conducted the premiere in December 1893.",
+    "source": "https://www.antonin-dvorak.cz/en/work/symphony-no-9/",
+    "recording": {
+      "performer": "Musopen · Wikimedia Commons",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Antonin_Dvorak_-_symphony_no._9_in_e_minor_%27from_the_new_world%27,_op._95_-_iv._allegro_con_fuoco.ogg",
+      "audioPath": "https://upload.wikimedia.org/wikipedia/commons/transcoded/1/17/Antonin_Dvorak_-_symphony_no._9_in_e_minor_%27from_the_new_world%27%2C_op._95_-_iv._allegro_con_fuoco.ogg/Antonin_Dvorak_-_symphony_no._9_in_e_minor_%27from_the_new_world%27%2C_op._95_-_iv._allegro_con_fuoco.ogg.mp3",
+      "license": "Public domain",
+      "licenseUrl": "https://commons.wikimedia.org/wiki/File:Antonin_Dvorak_-_symphony_no._9_in_e_minor_%27from_the_new_world%27,_op._95_-_iv._allegro_con_fuoco.ogg#Licensing"
+    }
+  },
+  {
+    "workId": "tchaikovsky-symphony-6",
+    "id": "tchaikovsky-symphony-6-iii",
+    "movement": "III. Allegro molto vivace",
+    "subtitle": "Symphony · Third movement",
+    "chapter": "A dedication to his nephew",
+    "story": "Tchaikovsky dedicated the Sixth to his nephew Vladimir Davydov. He conducted its first performance in Saint Petersburg in October 1893, just nine days before his death.",
+    "source": "https://en.tchaikovsky-research.net/pages/Symphony_No._6",
+    "recording": {
+      "performer": "Musopen · Kickstarter collection",
+      "sourcePage": "https://archive.org/details/MusopenCollectionAsFlac",
+      "audioPath": "https://archive.org/download/MusopenCollectionAsFlac/Tchaikovsky_SymphonyPathetique/PyotrIlyichTchaikovsky-SymphonyNo.6InBMinorOp.74pathtique-03-AllegroMoltoVivace.mp3",
+      "license": "Public domain",
+      "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/"
+    }
+  }
+]

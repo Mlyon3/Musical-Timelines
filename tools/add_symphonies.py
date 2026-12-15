@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 import sys
 from urllib.request import urlopen
-from check_japan import inventory, verified
+from check_japan import inventory, verified, load
 
 root = Path(__file__).resolve().parents[1]
 rows = [r for f in ['symphonies.json', 'chamber.json'] for r in json.loads((root/'tools'/f).read_text())]
@@ -12,7 +12,8 @@ raw = target.read_text()
 cat = json.loads(raw[raw.index('{'):raw.rindex('}')+1])
 ids = {r['id'] for r in rows}
 assert len(ids) == len(rows)
-saved = {e['workId']: e for e in cat['excerpts']}
+saved = {e['id']: e for e in cat['excerpts']}
+cat['excerpts'] = [e for e in cat['excerpts'] if not e.get('dailyId') and not e.get('alternate')]
 cat['works'] = [w for w in cat['works'] if w['id'] not in ids]
 cat['excerpts'] = [e for e in cat['excerpts'] if e['workId'] not in ids]
 for r in rows:
@@ -26,7 +27,7 @@ for r in rows:
     if ensemble == 'orchestral':
         work['genre'] = 'symphony'
     cat['works'].append(dict(**work, composerId=cid, ensemble=ensemble))
-    old = saved.get(wid, {})
+    old = saved.get(wid+'-a', {})
     # A recording may be swapped in place (same work and year) only when declared with 'replaces'.
     if old and old.get('appleId') not in (tid, r.get('replaces')):
         raise ValueError('Version the new recording before changing '+wid)
@@ -55,4 +56,38 @@ if '--refresh' in sys.argv and not verified(inventory(cat)):
 # With Clara Schumann in the library, name Robert in full.
 if any(c['id'] == 'clara-schumann' for c in cat['composers']):
     next(c for c in cat['composers'] if c['id'] == 'schumann')['name'] = 'Robert Schumann'
+def open_clip(recording, wid, clip_id, subtitle):
+    return dict(recording, id=clip_id, version=1, workId=wid, subtitle=subtitle,
+                family='orchestral', audioSource=recording['audioPath'],
+                clipLicense=recording['license'], excerptStart=0, excerptDuration=25,
+                modifications='First 25 seconds of the linked recording.')
+
+
+# Keep the original recording IDs and start times stable across rebuilds.
+daily = load(root/'site/catalog.js')
+sources = {e['id']: e for e in daily['excerpts']}
+histories = {w['id']: w for w in daily['works']}
+works = {w['id']: w for w in cat['works']}
+for variant in json.loads((root/'tools/movements.json').read_text()):
+    wid = variant['workId']
+    work = works[wid]
+    if work.get('genre') != 'symphony':
+        raise ValueError('Not a symphony: '+wid)
+    primary = next(e for e in cat['excerpts'] if e['workId'] == wid)
+    primary.setdefault('catalogue', work['catalogue'])
+    work['catalogue'] = work['catalogue'].split(' · ')[0]
+    if 'dailyId' in variant:
+        source = sources[variant['dailyId']]
+        if source['workId'] != wid:
+            raise ValueError('Movement does not match '+wid)
+        clip = dict(source, id=wid+'-daily', dailyId=source['id'], subtitle=variant['subtitle'])
+    else:
+        clip = open_clip(variant['recording'], wid, variant['id'], variant['subtitle'])
+    clip['alternate'] = True
+    clip['catalogue'] = work['catalogue']+' · '+variant['movement']
+    history = {**histories.get(wid, {}), **variant}
+    clip['history'] = {k: history[k] for k in ('chapter','story','source')}
+    cat['excerpts'].append(clip)
+if len({e['id'] for e in cat['excerpts']}) != len(cat['excerpts']):
+    raise ValueError('Duplicate library excerpt IDs')
 target.write_text('window.CATALOG_LIB='+json.dumps(cat,ensure_ascii=False,separators=(',',':'))+';\n')
