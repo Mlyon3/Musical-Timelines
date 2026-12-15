@@ -1,6 +1,12 @@
 [build]
   publish = "site"
-  command = "python3 tools/add_symphonies.py --refresh"
+# Refresh preview links, then run the checks. Any failure stops the deploy and
+# leaves the live site as it was (failed deploys use no Netlify credits).
+  command = """
+    python3 tools/add_symphonies.py --refresh &&
+    node tools/check-symphonies.cjs &&
+    python3 tools/check_japan.py
+  """
 
 # The set builder has its own address; it serves the same page.
 [[redirects]]

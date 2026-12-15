@@ -1,5 +1,7 @@
 # Musical Flashbacks
 
+> Coding agents: read [AGENTS.md](AGENTS.md) first. It has the project brief, hard rules and workflow.
+
 Listen to anonymous excerpts and arrange them by composition date. Practice includes a six-work Symphonies shortcut. The [set builder](https://musical-flashbacks.netlify.app/build) offers six or ten works and optional historical moments.
 
 - **Live:** https://musical-flashbacks.netlify.app
@@ -31,7 +33,7 @@ The basic Python server serves the root page. Use /?mode=build locally for initi
 
 ## Symphony expansion
 
-The 20 entries in `tools/symphonies.json` have pinned Apple track IDs and separate historical sources. Run `python3 tools/add_symphonies.py --refresh` for US and Japanese lookup, or omit the flag for an offline catalog merge. Preview audio streams directly from Apple. The first 25 seconds of Apple's chosen preview play in each round. No preview audio is stored in the repo. Review [Apple's promotional use terms](https://performance-partners.apple.com/search-api) before publishing.
+`tools/symphonies.json` and `tools/chamber.json` have pinned Apple track IDs and separate historical sources. Run `python3 tools/add_symphonies.py --refresh` for US and Japanese lookup, or omit the flag for an offline catalog merge. Preview audio streams directly from Apple. The first 25 seconds of Apple's chosen preview play in each round. No preview audio is stored in the repo. `python3 tools/check_japan.py` confirms every recording plays in the Japan store; Netlify runs it, with the other checks, on every build.
 
 The old Beethoven Ninth Adagio has been replaced by the same work's scherzo in Daily and Practice, including earlier links. The work year, ID, and order stay the same. Composer guesses are optional, local to each attempt and independent of the shared pair score.
 

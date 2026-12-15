@@ -8,7 +8,7 @@
 
 ## Next listening pass
 
-- Audition the full excerpts, especially quiet openings, abrupt edits and recording levels. Review regional availability and promotional terms before production.
+- Audition the full excerpts, especially quiet openings, abrupt edits and recording levels.
 - Check how often the same works recur. Keep accounts and leaderboards deferred.
 
 ## Archived November 2026 notes (superseded)
