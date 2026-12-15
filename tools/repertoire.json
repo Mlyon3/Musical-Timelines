@@ -1,0 +1,98 @@
+[
+  {
+    "id": "franck-symphony-d",
+    "composer": "franck",
+    "fullName": "César Franck",
+    "name": "Franck",
+    "title": "Symphony in D minor",
+    "year": 1888,
+    "catalogue": "D minor, FWV 48 · II. Allegretto",
+    "chapter": "Two movements in one",
+    "story": "Franck made room for both a slow movement and a scherzo inside a single Allegretto. For its opening melody he chose the English horn, with the harp and plucked strings keeping it company.",
+    "source": "https://www.laphil.com/works/symphony-in-d-minor"
+  },
+  {
+    "id": "elgar-symphony-1",
+    "composer": "elgar",
+    "fullName": "Edward Elgar",
+    "name": "Elgar",
+    "title": "Symphony No. 1",
+    "year": 1908,
+    "catalogue": "A-flat major, Op. 55 · I. Andante. Nobilmente e semplice",
+    "chapter": "For a friend on the podium",
+    "story": "Elgar dedicated his First Symphony to the conductor Hans Richter. Richter was on the podium in Manchester in December 1908 when the audience kept calling Elgar back to the stage.",
+    "source": "https://www.elgar.org/3symph1.htm"
+  },
+  {
+    "id": "rachmaninoff-symphony-2",
+    "composer": "rachmaninoff",
+    "fullName": "Sergei Rachmaninoff",
+    "name": "Rachmaninoff",
+    "title": "Symphony No. 2",
+    "year": 1908,
+    "catalogue": "E minor, Op. 27 · III. Adagio",
+    "chapter": "Two cousins in Saint Petersburg",
+    "story": "Rachmaninoff finished orchestrating the Second in Dresden in January 1908. His cousin Alexander Siloti took the rehearsals in Saint Petersburg, then handed the baton to the composer for the premiere.",
+    "source": "https://www.sothebys.com/en/auctions/ecatalogue/2014/music-continental-books-manuscripts-l14402/lot.208.html"
+  },
+  {
+    "id": "nielsen-symphony-4",
+    "composer": "nielsen",
+    "fullName": "Carl Nielsen",
+    "name": "Nielsen",
+    "title": "Symphony No. 4, ‘The Inextinguishable’",
+    "year": 1916,
+    "catalogue": "Op. 29 · IV. Allegro",
+    "chapter": "A change of scene",
+    "story": "Nielsen began this symphony in 1914, just after leaving his conducting post at Copenhagen’s Royal Theatre. He recorded its completion on 14 January 1916.",
+    "source": "https://www.kb.dk/dcm/cnw/document.xq?doc=cnw0028.xml"
+  },
+  {
+    "id": "prokofiev-symphony-1",
+    "composer": "prokofiev",
+    "fullName": "Sergei Prokofiev",
+    "name": "Prokofiev",
+    "title": "Symphony No. 1, ‘Classical’",
+    "year": 1917,
+    "catalogue": "D major, Op. 25 · III. Gavotta",
+    "chapter": "A summer without a piano",
+    "story": "In the summer of 1917 Prokofiev tried composing away from the piano in the countryside near Petrograd. He imagined what Haydn might write if he were alive in the twentieth century.",
+    "source": "https://www.laphil.com/works/symphony-no-1-classical"
+  },
+  {
+    "id": "sibelius-symphony-5",
+    "composer": "sibelius",
+    "fullName": "Jean Sibelius",
+    "name": "Sibelius",
+    "title": "Symphony No. 5",
+    "year": 1919,
+    "catalogue": "E-flat major, Op. 82 · III. Allegro molto",
+    "chapter": "Three premieres for one symphony",
+    "story": "Sibelius conducted the first version on his fiftieth birthday in 1915. He revised it twice and returned to the podium in Helsinki in November 1919 for the final version heard today.",
+    "source": "https://www.bso.org/works/symphony-no-5-sibelius"
+  },
+  {
+    "id": "shostakovich-symphony-5",
+    "composer": "shostakovich",
+    "fullName": "Dmitri Shostakovich",
+    "name": "Shostakovich",
+    "title": "Symphony No. 5",
+    "year": 1937,
+    "catalogue": "D minor, Op. 47 · II. Allegretto",
+    "chapter": "An uncertain return",
+    "story": "In 1936 the Soviet newspaper Pravda attacked Shostakovich’s music in print. The enthusiastic reception of the Fifth in November 1937 helped restore his public standing.",
+    "source": "https://www.laphil.com/works/symphony-no-5-in-d-minor-op-47"
+  },
+  {
+    "id": "vaughanwilliams-symphony-5",
+    "composer": "vaughanwilliams",
+    "fullName": "Ralph Vaughan Williams",
+    "name": "Vaughan Williams",
+    "title": "Symphony No. 5",
+    "year": 1943,
+    "catalogue": "D major · III. Romanza",
+    "chapter": "A pilgrim’s long journey",
+    "story": "Vaughan Williams spent years turning John Bunyan’s The Pilgrim’s Progress into a stage work. Music from that project found its way into the Fifth Symphony in 1943, eight years before the curtain rose on the finished drama.",
+    "source": "https://www.rvwsociety.com/wp-content/uploads/2021/05/Repertoire-guide-April-2021.pdf#page=35"
+  }
+]
