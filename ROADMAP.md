@@ -1,5 +1,11 @@
 # Musical Flashbacks roadmap
 
+## Next rounds
+
+1. **Scoring.** Lead with the longest sequence in time order and the fewest cards to move. Celebrate composer recognition separately. Keep pairs for comparisons. Every year counts equally. Revisit weighting by year gap only if close dates still feel frustrating.
+2. **Set builder.** Try a compact composer selection that shows eligible names for the chosen repertoire. Check touch targets and scrolling on iPad.
+3. **Repertoire.** Audit symphonies for gaps in years and composers, then add works in batches with verified stories and Japan availability.
+
 ## December 2026 preview
 
 - 45 symphonies across 37 distinct years, including Mahler 9 and Tchaikovsky 6. Dvořák 8 and 9 remain available. Dvořák 6 is retired for new rounds.
