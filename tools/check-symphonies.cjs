@@ -5,9 +5,9 @@ const app=fs.readFileSync('site/app.js','utf8');
 vm.runInThisContext("const totalPairs=n=>n*(n-1)/2;const state={familiarity:{},definitions:[]};const libCatalog=window.CATALOG_LIB;"+app.slice(app.indexOf('function validBuild'),app.indexOf('const firstVisit'))+app.slice(app.indexOf('const ENSEMBLES'),app.indexOf('function buildAndPlay')));
 const cfg={ensembles:['symphony'],composers:CATALOG_LIB.composers.map(c=>c.id),size:6,moments:false};
 const pool=builderPool(cfg);
-assert.equal(pool.length,45);
-assert.equal(new Set(pool.map(w=>w.year)).size,37);
-assert.equal(builderPool({...cfg,ensembles:['orchestral']}).length,67);
+assert.equal(pool.length,47);
+assert.equal(new Set(pool.map(w=>w.year)).size,38);
+assert.equal(builderPool({...cfg,ensembles:['orchestral']}).length,69);
 assert.throws(()=>buildDefinition({...cfg,size:10,composers:['beethoven']}));
 const cats={'library-1':CATALOG_LIB};
 for(const size of [6,10]) for(let i=0;i<500;i++){
@@ -127,7 +127,7 @@ console.log('Composer filters and selection summaries passed.');
 // Draw once per work, reuse on replay, rotate only for a new definition.
 {
   const variants=CATALOG_LIB.excerpts.filter(e=>e.alternate);
-  assert.equal(variants.length,9);
+  assert.equal(variants.length,11);
   for(const alt of variants){
     const w=pool.find(w=>w.id===alt.workId);
     const primary=excerptFor(w);
@@ -154,4 +154,20 @@ console.log('Composer filters and selection summaries passed.');
     state.definitions.length=0;
   }
   console.log('Movement rotation, duplicate rejection, replay and exact links passed.');
+}
+
+{
+  const profiles=JSON.parse(fs.readFileSync('tools/repertoire.json','utf8'));
+  assert.equal(profiles.length,16);
+  for (const row of profiles) {
+    assert.ok(row.story && row.chapter && row.source.startsWith('https://'));
+    const active=pool.find(w=>w.id===row.id);
+    assert.equal(Boolean(active),Boolean(row.recording));
+    if (active) assert.equal(excerptFor(active).audioPath,row.recording.audioPath);
+  }
+  const years=profiles.filter(w=>w.year>=1916 && w.year<=1924);
+  assert.equal(years.length,6);
+  assert.equal(spanWindows(years,cfg,10).length,1);
+  assert.throws(()=>buildDefinition({manual:true,picks:['mozart-symphony-39','mozart-symphony-40',...handpicked.picks.slice(0,4)]}),/different years/);
+  console.log('Repertoire coverage, inactive profiles and shared Mozart year passed.');
 }

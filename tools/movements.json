@@ -4,8 +4,9 @@
     "dailyId": "beethoven-eroica-recording",
     "movement": "I. Allegro con brio",
     "subtitle": "Symphony · First movement",
-    "chapter": "A year before the public premiere",
-    "story": "Beethoven put the finishing touches to the Eroica in 1804. Guests at private performances heard it that year, but the Viennese public had to wait until April 1805."
+    "chapter": "A prince’s private concert",
+    "story": "In 1804 Prince Lobkowitz hosted private performances of the Eroica at his palace. Beethoven conducted the first public performance in Vienna on 7 April 1805.",
+    "source": "https://www.bso.org/works/beethoven-the-nine-symphonies"
   },
   {
     "workId": "beethoven-fifth",
@@ -45,7 +46,8 @@
     "movement": "II. Andante moderato",
     "subtitle": "Symphony · Second movement",
     "story": "Brahms wrote his Fourth Symphony over two summers, in 1884 and 1885. He conducted the first performance himself in the small German town of Meiningen.",
-    "chapter": "A premiere in Meiningen"
+    "chapter": "A premiere in Meiningen",
+    "source": "https://www.laphil.com/works/symphony-no-4-in-e-minor-op-98"
   },
   {
     "workId": "beethoven-symphony7",
@@ -93,6 +95,38 @@
       "audioPath": "https://archive.org/download/MusopenCollectionAsFlac/Tchaikovsky_SymphonyPathetique/PyotrIlyichTchaikovsky-SymphonyNo.6InBMinorOp.74pathtique-03-AllegroMoltoVivace.mp3",
       "license": "Public domain",
       "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/"
+    }
+  },
+  {
+    "workId": "dvorak-symphony-8",
+    "id": "dvorak-symphony-8-iv",
+    "movement": "IV. Allegro ma non troppo",
+    "subtitle": "Symphony · Finale",
+    "chapter": "From summer to autumn",
+    "story": "Dvořák began the Eighth in the last week of August 1889 and finished it on 8 November. The first audience heard it the following February at the Rudolfinum in Prague.",
+    "source": "https://www.antonin-dvorak.cz/en/work/symphony-no-8/",
+    "recording": {
+      "performer": "DuPage Symphony Orchestra · Barbara Schubert",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Dvo%C5%99%C3%A1k,_Antonin_%E2%80%94_Symphony_No._8,_Op._88_%E2%80%94_4._allegro.ogg",
+      "audioPath": "https://upload.wikimedia.org/wikipedia/commons/transcoded/4/42/Dvo%C5%99%C3%A1k%2C_Antonin_%E2%80%94_Symphony_No._8%2C_Op._88_%E2%80%94_4._allegro.ogg/Dvo%C5%99%C3%A1k%2C_Antonin_%E2%80%94_Symphony_No._8%2C_Op._88_%E2%80%94_4._allegro.ogg.mp3",
+      "license": "CC BY 3.0 us",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0/us/deed.en"
+    }
+  },
+  {
+    "workId": "mahler-symphony-5",
+    "id": "mahler-symphony-5-iv",
+    "movement": "IV. Adagietto",
+    "subtitle": "Symphony · Fourth movement",
+    "chapter": "A letter without words",
+    "story": "The conductor Willem Mengelberg told a story about the Adagietto. According to him, Mahler sent the score to Alma Schindler as a declaration of love, without a word of explanation.",
+    "source": "https://www.laphil.com/works/symphony-no-5-mahler",
+    "recording": {
+      "performer": "Peabody Symphony Orchestra",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:Mahler_Symphony_No._5,_IV._Adagietto.ogg",
+      "audioPath": "https://upload.wikimedia.org/wikipedia/commons/transcoded/b/b2/Mahler_Symphony_No._5%2C_IV._Adagietto.ogg/Mahler_Symphony_No._5%2C_IV._Adagietto.ogg.mp3",
+      "license": "CC0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
     }
   }
 ]

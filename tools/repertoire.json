@@ -92,8 +92,8 @@
     "year": 1943,
     "catalogue": "D major · III. Romanza",
     "chapter": "A pilgrim’s long journey",
-    "story": "Vaughan Williams spent years turning John Bunyan’s The Pilgrim’s Progress into a stage work. Music from that project found its way into the Fifth Symphony in 1943, eight years before the curtain rose on the finished drama.",
-    "source": "https://www.rvwsociety.com/wp-content/uploads/2021/05/Repertoire-guide-April-2021.pdf#page=35"
+    "story": "Vaughan Williams unveiled his Fifth Symphony at the Proms in 1943. Some of the ideas in the Romanza came from his long-running project to bring John Bunyan’s The Pilgrim’s Progress to the stage.",
+    "source": "https://downloads.bbci.co.uk/radio3/orchestras/bbcsso/Strauss_Four_Last_Songs_%2024_Nov.pdf#page=10"
   },
   {
     "id": "vaughanwilliams-symphony-3",
@@ -130,5 +130,79 @@
     "chapter": "A symphony in disguise",
     "story": "When Sibelius conducted the premiere in Stockholm in 1924, the programme called this single movement Fantasia sinfonica. Only after a further performance in Copenhagen did he decide that it belonged among his numbered symphonies.",
     "source": "https://www.laphil.com/works/symphony-no-7-in-c-major-op-105"
+  },
+  {
+    "id": "bizet-symphony-c",
+    "composer": "bizet",
+    "fullName": "Georges Bizet",
+    "name": "Bizet",
+    "title": "Symphony in C",
+    "year": 1855,
+    "catalogue": "C major · I. Allegro vivo",
+    "chapter": "The seventeen-year-old symphonist",
+    "story": "Bizet had just turned seventeen when he wrote this symphony in 1855. It went unheard during his lifetime, and the manuscript lay for decades in the library of the Paris Conservatory.",
+    "source": "https://www.laphil.com/works/symphony-in-c"
+  },
+  {
+    "id": "haydn-symphony-94",
+    "composer": "haydn",
+    "fullName": "Joseph Haydn",
+    "name": "Haydn",
+    "title": "Symphony No. 94, ‘Surprise’",
+    "year": 1791,
+    "catalogue": "G major, Hob. I:94 · II. Andante",
+    "chapter": "A London nickname",
+    "story": "Haydn wrote this symphony during his first visit to London, for the concerts of the violinist Johann Peter Salomon. English audiences gave it its nickname for a single unexpected chord in the slow movement.",
+    "source": "https://www.laphil.com/works/symphony-no-94-surprise"
+  },
+  {
+    "id": "haydn-symphony-101",
+    "composer": "haydn",
+    "fullName": "Joseph Haydn",
+    "name": "Haydn",
+    "title": "Symphony No. 101, ‘Clock’",
+    "year": 1794,
+    "catalogue": "D major, Hob. I:101 · II. Andante",
+    "chapter": "A clock in a concert hall",
+    "story": "Haydn brought this symphony to London on his second visit, and it had its premiere there on 3 March 1794. The steady ticking in the slow movement earned the work its nickname.",
+    "source": "https://www.joseph-haydn.art/en/sinfoniae/101",
+    "recording": {
+      "performer": "The Geneva Camerata",
+      "sourcePage": "https://commons.wikimedia.org/wiki/File:The_Geneva_Camerata_-_Haydn%27s_Symphony_No.101_in_D_major_(The_Clock),_Hob.I-101_-_II._Andante.ogg",
+      "audioPath": "https://upload.wikimedia.org/wikipedia/commons/transcoded/a/a9/The_Geneva_Camerata_-_Haydn%27s_Symphony_No.101_in_D_major_%28The_Clock%29%2C_Hob.I-101_-_II._Andante.ogg/The_Geneva_Camerata_-_Haydn%27s_Symphony_No.101_in_D_major_%28The_Clock%29%2C_Hob.I-101_-_II._Andante.ogg.mp3",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0"
+    }
+  },
+  {
+    "id": "mozart-symphony-40",
+    "composer": "mozart",
+    "fullName": "Wolfgang Amadeus Mozart",
+    "name": "Mozart",
+    "title": "Symphony No. 40",
+    "year": 1788,
+    "catalogue": "G minor, K. 550 · I. Molto allegro",
+    "chapter": "Two more chairs in the orchestra",
+    "story": "Mozart finished this symphony on 25 July 1788 without a single clarinet in the score. When he returned to it later, he added a pair of clarinets and rewrote the parts for the oboes.",
+    "source": "https://www.laphil.com/works/symphony-no-40-in-g-minor-k-550",
+    "recording": {
+      "performer": "Musopen · Kickstarter collection",
+      "sourcePage": "https://archive.org/details/MusopenCollectionAsFlac",
+      "audioPath": "https://archive.org/download/MusopenCollectionAsFlac/Mozart_SymphonyNo.40inGMinor/WolfgangAmadeusMozart-SymphonyNo.40InGMinorK.550-01-MoltoAllegro.mp3",
+      "license": "Public domain",
+      "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/"
+    }
+  },
+  {
+    "id": "mozart-symphony-41",
+    "composer": "mozart",
+    "fullName": "Wolfgang Amadeus Mozart",
+    "name": "Mozart",
+    "title": "Symphony No. 41, ‘Jupiter’",
+    "year": 1788,
+    "catalogue": "C major, K. 551 · IV. Molto allegro",
+    "chapter": "A name Mozart never gave it",
+    "story": "Mozart completed his last symphony in the summer of 1788, with no known commission. The grand nickname Jupiter came from someone else.",
+    "source": "https://www.laphil.com/works/symphony-no-41-in-c-major-jupiter"
   }
 ]

@@ -4,11 +4,11 @@
 
 1. **Scoring.** Lead with the longest sequence in time order and the fewest cards to move. Celebrate composer recognition separately. Keep pairs for comparisons. Every year counts equally. Revisit weighting by year gap only if close dates still feel frustrating.
 2. **Set builder.** Try a compact composer selection that shows eligible names for the chosen repertoire. Check touch targets and scrolling on iPad.
-3. **Repertoire.** Audit symphonies for gaps in years and composers, then add works in batches with verified stories and Japan availability.
+3. **Repertoire.** Movement rotation is in preview. Finish the [recording shortlist](RECORDINGS.md) for the prepared symphonies.
 
 ## December 2026 preview
 
-- 45 symphonies across 37 distinct years, including Mahler 9 and Tchaikovsky 6. Dvořák 8 and 9 remain available. Dvořák 6 is retired for new rounds.
+- 47 symphonies across 38 distinct years, including Mahler 9 and Tchaikovsky 6. Dvořák 8 and 9 remain available. Dvořák 6 is retired for new rounds.
 - Generate sets automatically with an optional 10, 15 or 30 year limit. Advanced options lets you choose six exact works. Keep the original Beethoven and Brahms orchestral links and older shared sets working.
 - The reveal offers a side-by-side replay. Discussion prompts are opt-in under How to play. Composer recognition has a separate score.
 

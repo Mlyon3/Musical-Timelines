@@ -16,7 +16,7 @@ Listen to anonymous excerpts and arrange them by composition date. Practice incl
   - `logic.js` — puzzle rules, scoring, share-link encoding
   - `catalog.js` — Beethoven & Brahms repertoire (Wikimedia Commons and Apple Music)
   - `catalog-orchestral.js` — orchestral works (Apple Music previews)
-  - `catalog-library.js` — 151 active works including 45 symphonies and 26 historical moments for custom sets
+  - `catalog-library.js` — 165 active works including 47 symphonies and 26 historical moments for custom sets
 - `tools/library_spec.py` defines works and genres. Run `python3 tools/build_library.py` with network access to refresh the catalog from Apple picks and overrides. Review recording changes before publishing.
 - `netlify.toml` — tells Netlify to publish the `site/` folder
 - `ROADMAP.md` — ideas and plans
@@ -32,6 +32,13 @@ Then open http://localhost:8765
 The basic Python server serves the root page. Use /?mode=build locally for initial navigation. Test direct /build loads and refreshes with the Netlify rewrites enabled.
 
 ## Symphony expansion
+
+The builder draws works with distinct years before picking any movements. For 11 symphonies it chooses the least recently drawn movement on this device, breaking ties randomly. Sharing, retrying and reloading use the saved excerpt IDs. A new draw of the same works can sound different.
+
+- `tools/movements.json` supplies alternate movements, either from the original Daily catalog or separately credited open recordings.
+- `tools/repertoire.json` holds 16 new work profiles. Only the two with a recording enter the builder. See [the recording shortlist](RECORDINGS.md) for the rest.
+- Rebuild with `python3 tools/add_symphonies.py`. Keep every published excerpt ID, version, source and start time intact.
+
 
 `tools/symphonies.json` and `tools/chamber.json` have pinned Apple track IDs and separate historical sources. Run `python3 tools/add_symphonies.py --refresh` to look up preview links when active recordings change, or omit the flag for an offline catalog merge. Preview audio streams directly from Apple. The first 25 seconds of Apple's chosen preview play in each round. No preview audio is stored in the repo. After changing recordings, run `python3 tools/check_japan.py --record` and commit the verified list with the catalog. Netlify skips Apple requests when the active Apple track assignments match that list. Story and interface changes stay offline.
 
