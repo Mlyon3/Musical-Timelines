@@ -128,5 +128,44 @@
       "license": "CC0",
       "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
     }
+  },
+  {
+    "workId": "beethoven-ninth",
+    "id": "beethoven-ninth-i",
+    "movement": "I. Allegro ma non troppo, un poco maestoso",
+    "subtitle": "Symphony · First movement",
+    "chapter": "Out of nowhere",
+    "story": "The symphony begins with bare, hushed fifths that seem to come out of nowhere before crashing into D minor. At the 1824 premiere Beethoven, by then profoundly deaf, had to be turned round to see the audience applauding.",
+    "source": "https://en.wikipedia.org/wiki/Symphony_No._9_(Beethoven)",
+    "recording": {
+      "appleId": 1440743612,
+      "performer": "Berlin Philharmonic Orchestra & Herbert von Karajan"
+    }
+  },
+  {
+    "workId": "tchaikovsky-symphony-5",
+    "id": "tchaikovsky-symphony-5-ii",
+    "movement": "II. Andante cantabile, con alcuna licenza",
+    "subtitle": "Symphony · Second movement",
+    "chapter": "The horn’s big moment",
+    "story": "This slow movement opens with one of the most famous horn solos in the orchestra. Tchaikovsky wrote the symphony in the summer of 1888 at his country house at Frolovskoye, and after the first performances he worried that it was a failure.",
+    "source": "https://en.wikipedia.org/wiki/Symphony_No._5_(Tchaikovsky)",
+    "recording": {
+      "appleId": 1452217194,
+      "performer": "Vienna Philharmonic & Valery Gergiev"
+    }
+  },
+  {
+    "workId": "sibelius-symphony-2",
+    "id": "sibelius-symphony-2-i",
+    "movement": "I. Allegretto",
+    "subtitle": "Symphony · First movement",
+    "chapter": "Begun in Italy",
+    "story": "Sibelius started this symphony during a winter stay in Rapallo, on the Italian coast, in 1901, and finished it back home in Finland the following year. It opens with a gently pulsing figure in the strings, answered by the woodwinds.",
+    "source": "https://en.wikipedia.org/wiki/Symphony_No._2_(Sibelius)",
+    "recording": {
+      "appleId": 1101422396,
+      "performer": "Bavarian Radio Symphony Orchestra & Mariss Jansons"
+    }
   }
 ]

@@ -38,27 +38,52 @@ for r in rows:
         trackViewUrl=link, audioPath=url, audioSource=url, sourcePage=link,
         license='Preview courtesy of iTunes', licenseUrl=link, clipLicense='Apple Music preview',
         modifications='First 25 seconds of the streamed preview.', excerptStart=0, excerptDuration=25))
-tracks = {}
-if '--refresh' in sys.argv and not verified(inventory(cat)):
-    track_ids = ','.join(str(r['appleId']) for r in rows)
-    for country in ['US', 'JP']:
-        try:
-            with urlopen(f'https://itunes.apple.com/lookup?country={country}&id={track_ids}', timeout=12) as response:
-                available = {t['trackId']:t for t in json.load(response)['results'] if t.get('previewUrl')}
-            print(country, 'missing', [r['id'] for r in rows if r['appleId'] not in available])
-            for tid, t in available.items():
-                tracks.setdefault(tid, t)
-        except (OSError, ValueError) as err:
-            print('Keeping runtime lookup for', country, err)
-    for e in cat['excerpts']:
-        if e['workId'] in ids and e['appleId'] in tracks:
-            e['audioPath'] = e['audioSource'] = tracks[e['appleId']]['previewUrl']
 # With Clara Schumann in the library, name Robert in full.
 if any(c['id'] == 'clara-schumann' for c in cat['composers']):
     next(c for c in cat['composers'] if c['id'] == 'schumann')['name'] = 'Robert Schumann'
 
 
+def apple_previews():
+    """Current preview URLs for Apple recordings named in repertoire.json and movements.json."""
+    ids = [x['recording']['appleId'] for f in ('repertoire.json', 'movements.json')
+           for x in json.loads((root/'tools'/f).read_text()) if x.get('recording', {}).get('appleId')]
+    have = {e.get('appleId') for e in saved.values() if e.get('audioPath')}
+    ids = [i for i in ids if i not in have]  # unchanged recordings keep their saved link
+    found = {}
+    if '--refresh' in sys.argv and ids:
+        for country in ['JP', 'US']:
+            try:
+                with urlopen(f'https://itunes.apple.com/lookup?country={country}&id='+','.join(map(str, ids)), timeout=12) as response:
+                    for t in json.load(response)['results']:
+                        if t.get('previewUrl'):
+                            found.setdefault(t['trackId'], t['previewUrl'])
+            except (OSError, ValueError) as err:
+                print('Keeping saved preview links for', country, err)
+    return found
+
+
+PREVIEWS = apple_previews()
+
+
+def apple_clip(recording, wid, clip_id, subtitle):
+    """An Apple Music preview, credited after the reveal like the other library tracks."""
+    tid = int(recording['appleId'])
+    old = saved.get(clip_id, {})
+    if old and old.get('appleId') not in (tid, recording.get('replaces')):
+        raise ValueError('Version the new recording before changing '+clip_id)
+    url = PREVIEWS.get(tid) or (old.get('audioPath') if old.get('appleId') == tid else None)
+    link = 'https://music.apple.com/us/song/'+str(tid)
+    return dict(id=clip_id, version=1, workId=wid, family='orchestral', subtitle=subtitle,
+                performer=recording['performer'], provider='apple', appleId=tid,
+                trackViewUrl=link, audioPath=url, audioSource=url, sourcePage=link,
+                license='Preview courtesy of iTunes', licenseUrl=link, clipLicense='Apple Music preview',
+                modifications='25 seconds of the streamed preview.',
+                excerptStart=recording.get('start', 0), excerptDuration=25)
+
+
 def open_clip(recording, wid, clip_id, subtitle):
+    if recording.get('appleId'):
+        return apple_clip(recording, wid, clip_id, subtitle)
     for key in ('audioPath', 'performer', 'sourcePage', 'license', 'licenseUrl'):
         if not recording.get(key):
             raise ValueError(f'{clip_id} missing {key}')
@@ -121,6 +146,23 @@ current = {e['id']: e for e in cat['excerpts']}
 for key, old in saved.items():
     if old.get('alternate') or old.get('openRecording'):
         new = current.get(key)
-        if not new or any(new[field] != old[field] for field in ('version', 'workId', 'audioPath', 'excerptStart')):
+        fields = ('version', 'workId', 'appleId', 'excerptStart') if old.get('provider') == 'apple' else ('version', 'workId', 'audioPath', 'excerptStart')
+        if not new or any(new.get(field) != old.get(field) for field in fields):
             raise ValueError('Preserve shared excerpts, including '+key)
+# Refresh links for the pinned rows only when the full set of Apple assignments changed.
+tracks = {}
+if '--refresh' in sys.argv and not verified(inventory(cat)):
+    track_ids = ','.join(str(r['appleId']) for r in rows)
+    for country in ['US', 'JP']:
+        try:
+            with urlopen(f'https://itunes.apple.com/lookup?country={country}&id={track_ids}', timeout=12) as response:
+                available = {t['trackId']:t for t in json.load(response)['results'] if t.get('previewUrl')}
+            print(country, 'missing', [r['id'] for r in rows if r['appleId'] not in available])
+            for tid, t in available.items():
+                tracks.setdefault(tid, t)
+        except (OSError, ValueError) as err:
+            print('Keeping runtime lookup for', country, err)
+    for e in cat['excerpts']:
+        if e['workId'] in ids and e.get('appleId') in tracks:
+            e['audioPath'] = e['audioSource'] = tracks[e['appleId']]['previewUrl']
 target.write_text('window.CATALOG_LIB='+json.dumps(cat,ensure_ascii=False,separators=(',',':'))+';\n')

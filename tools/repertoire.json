@@ -9,7 +9,11 @@
     "catalogue": "D minor, FWV 48 · II. Allegretto",
     "chapter": "Two movements in one",
     "story": "Franck made room for both a slow movement and a scherzo inside a single Allegretto. For its opening melody he chose the English horn, with the harp and plucked strings keeping it company.",
-    "source": "https://www.laphil.com/works/symphony-in-d-minor"
+    "source": "https://www.laphil.com/works/symphony-in-d-minor",
+    "recording": {
+      "appleId": 378467270,
+      "performer": "Pierre Monteux & Chicago Symphony Orchestra"
+    }
   },
   {
     "id": "elgar-symphony-1",
@@ -21,7 +25,11 @@
     "catalogue": "A-flat major, Op. 55 · I. Andante. Nobilmente e semplice",
     "chapter": "For a friend on the podium",
     "story": "Elgar dedicated his First Symphony to the conductor Hans Richter. Richter was on the podium in Manchester in December 1908 when the audience kept calling Elgar back to the stage.",
-    "source": "https://www.elgar.org/3symph1.htm"
+    "source": "https://www.elgar.org/3symph1.htm",
+    "recording": {
+      "appleId": 1452315393,
+      "performer": "Royal Philharmonic Orchestra & André Previn"
+    }
   },
   {
     "id": "rachmaninoff-symphony-2",
@@ -33,7 +41,11 @@
     "catalogue": "E minor, Op. 27 · III. Adagio",
     "chapter": "Two cousins in Saint Petersburg",
     "story": "Rachmaninoff finished orchestrating the Second in Dresden in January 1908. His cousin Alexander Siloti took the rehearsals in Saint Petersburg, then handed the baton to the composer for the premiere.",
-    "source": "https://www.sothebys.com/en/auctions/ecatalogue/2014/music-continental-books-manuscripts-l14402/lot.208.html"
+    "source": "https://www.sothebys.com/en/auctions/ecatalogue/2014/music-continental-books-manuscripts-l14402/lot.208.html",
+    "recording": {
+      "appleId": 1592815484,
+      "performer": "Sir Simon Rattle & London Symphony Orchestra"
+    }
   },
   {
     "id": "nielsen-symphony-4",
@@ -45,7 +57,11 @@
     "catalogue": "Op. 29 · IV. Allegro",
     "chapter": "A change of scene",
     "story": "Nielsen began this symphony in 1914, just after leaving his conducting post at Copenhagen’s Royal Theatre. He recorded its completion on 14 January 1916.",
-    "source": "https://www.kb.dk/dcm/cnw/document.xq?doc=cnw0028.xml"
+    "source": "https://www.kb.dk/dcm/cnw/document.xq?doc=cnw0028.xml",
+    "recording": {
+      "appleId": 1452297266,
+      "performer": "Berlin Philharmonic Orchestra & Herbert von Karajan"
+    }
   },
   {
     "id": "prokofiev-symphony-1",
@@ -57,7 +73,11 @@
     "catalogue": "D major, Op. 25 · III. Gavotta",
     "chapter": "A summer without a piano",
     "story": "In the summer of 1917 Prokofiev tried composing away from the piano in the countryside near Petrograd. He imagined what Haydn might write if he were alive in the twentieth century.",
-    "source": "https://www.laphil.com/works/symphony-no-1-classical"
+    "source": "https://www.laphil.com/works/symphony-no-1-classical",
+    "recording": {
+      "appleId": 1054839640,
+      "performer": "Vladimir Ashkenazy & Sydney Symphony Orchestra"
+    }
   },
   {
     "id": "sibelius-symphony-5",
@@ -69,7 +89,11 @@
     "catalogue": "E-flat major, Op. 82 · III. Allegro molto",
     "chapter": "Three premieres for one symphony",
     "story": "Sibelius conducted the first version on his fiftieth birthday in 1915. He revised it twice and returned to the podium in Helsinki in November 1919 for the final version heard today.",
-    "source": "https://www.bso.org/works/symphony-no-5-sibelius"
+    "source": "https://www.bso.org/works/symphony-no-5-sibelius",
+    "recording": {
+      "appleId": 895649330,
+      "performer": "Herbert von Karajan & Philharmonia Orchestra"
+    }
   },
   {
     "id": "shostakovich-symphony-5",
@@ -81,7 +105,11 @@
     "catalogue": "D minor, Op. 47 · II. Allegretto",
     "chapter": "An uncertain return",
     "story": "In 1936 the Soviet newspaper Pravda attacked Shostakovich’s music in print. The enthusiastic reception of the Fifth in November 1937 helped restore his public standing.",
-    "source": "https://www.laphil.com/works/symphony-no-5-in-d-minor-op-47"
+    "source": "https://www.laphil.com/works/symphony-no-5-in-d-minor-op-47",
+    "recording": {
+      "appleId": 441234942,
+      "performer": "Yutaka Sado & Berlin Philharmonic"
+    }
   },
   {
     "id": "vaughanwilliams-symphony-5",
@@ -93,7 +121,11 @@
     "catalogue": "D major · III. Romanza",
     "chapter": "A pilgrim’s long journey",
     "story": "Vaughan Williams unveiled his Fifth Symphony at the Proms in 1943. Some of the ideas in the Romanza came from his long-running project to bring John Bunyan’s The Pilgrim’s Progress to the stage.",
-    "source": "https://downloads.bbci.co.uk/radio3/orchestras/bbcsso/Strauss_Four_Last_Songs_%2024_Nov.pdf#page=10"
+    "source": "https://downloads.bbci.co.uk/radio3/orchestras/bbcsso/Strauss_Four_Last_Songs_%2024_Nov.pdf#page=10",
+    "recording": {
+      "appleId": 1618341314,
+      "performer": "André Previn & Royal Philharmonic Orchestra"
+    }
   },
   {
     "id": "vaughanwilliams-symphony-3",
@@ -105,7 +137,11 @@
     "catalogue": "A Pastoral Symphony · I. Molto moderato",
     "chapter": "A landscape in wartime",
     "story": "Part of the landscape behind this symphony was in France, where Vaughan Williams served with an ambulance unit during the First World War. He carried the idea home and completed the score in 1921.",
-    "source": "https://www.philipnauman.com/diss/by_comp-b.php?piece_id=143"
+    "source": "https://www.philipnauman.com/diss/by_comp-b.php?piece_id=143",
+    "recording": {
+      "appleId": 930627217,
+      "performer": "Hallé & Sir Mark Elder"
+    }
   },
   {
     "id": "nielsen-symphony-5",
@@ -117,7 +153,12 @@
     "catalogue": "Op. 50 · I. Tempo giusto",
     "chapter": "Nine days to spare",
     "story": "Nielsen dated the fair copy of his Fifth Symphony 15 January 1922. Just nine days later he stood in front of the orchestra in Copenhagen to conduct the premiere.",
-    "source": "https://www.kb.dk/dcm/cnw/document.xq?doc=cnw0029.xml"
+    "source": "https://www.kb.dk/dcm/cnw/document.xq?doc=cnw0029.xml",
+    "recording": {
+      "appleId": 1739596177,
+      "performer": "Vienna Philharmonic & Herbert Blomstedt",
+      "start": 10
+    }
   },
   {
     "id": "sibelius-symphony-7",
@@ -129,7 +170,11 @@
     "catalogue": "C major, Op. 105 · Adagio",
     "chapter": "A symphony in disguise",
     "story": "When Sibelius conducted the premiere in Stockholm in 1924, the programme called this single movement Fantasia sinfonica. Only after a further performance in Copenhagen did he decide that it belonged among his numbered symphonies.",
-    "source": "https://www.laphil.com/works/symphony-no-7-in-c-major-op-105"
+    "source": "https://www.laphil.com/works/symphony-no-7-in-c-major-op-105",
+    "recording": {
+      "appleId": 738012940,
+      "performer": "Atlanta Symphony Orchestra & Robert Spano"
+    }
   },
   {
     "id": "bizet-symphony-c",
@@ -141,7 +186,11 @@
     "catalogue": "C major · I. Allegro vivo",
     "chapter": "The seventeen-year-old symphonist",
     "story": "Bizet had just turned seventeen when he wrote this symphony in 1855. It went unheard during his lifetime, and the manuscript lay for decades in the library of the Paris Conservatory.",
-    "source": "https://www.laphil.com/works/symphony-in-c"
+    "source": "https://www.laphil.com/works/symphony-in-c",
+    "recording": {
+      "appleId": 696628525,
+      "performer": "Orchestre National de France & Sir Thomas Beecham"
+    }
   },
   {
     "id": "haydn-symphony-94",
@@ -153,7 +202,11 @@
     "catalogue": "G major, Hob. I:94 · II. Andante",
     "chapter": "A London nickname",
     "story": "Haydn wrote this symphony during his first visit to London, for the concerts of the violinist Johann Peter Salomon. English audiences gave it its nickname for a single unexpected chord in the slow movement.",
-    "source": "https://www.laphil.com/works/symphony-no-94-surprise"
+    "source": "https://www.laphil.com/works/symphony-no-94-surprise",
+    "recording": {
+      "appleId": 5914765,
+      "performer": "Barry Wordsworth & Capella Istropolitana"
+    }
   },
   {
     "id": "haydn-symphony-101",
@@ -203,6 +256,10 @@
     "catalogue": "C major, K. 551 · IV. Molto allegro",
     "chapter": "A name Mozart never gave it",
     "story": "Mozart completed his last symphony in the summer of 1788, with no known commission. The grand nickname Jupiter came from someone else.",
-    "source": "https://www.laphil.com/works/symphony-no-41-in-c-major-jupiter"
+    "source": "https://www.laphil.com/works/symphony-no-41-in-c-major-jupiter",
+    "recording": {
+      "appleId": 1459226142,
+      "performer": "Berlin Philharmonic & Sir Simon Rattle"
+    }
   }
 ]

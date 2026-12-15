@@ -167,7 +167,7 @@ async function toggle(id) {
   const e = allExcerpts.find(x => x.id === id);
   const a = audioFor(e);
   if (e.provider === 'apple' && !appleFresh.has(e.id)) { playing = { id, loading: true }; paintPlayers(); await refreshApple(e, a); if (!playing || playing.id !== id) return; }
-  const me = playing = { id, start: e.provider === 'apple' ? 0 : e.excerptStart, loading: true };
+  const me = playing = { id, start: e.provider === 'apple' ? (e.excerptStart || 0) : e.excerptStart, loading: true };
   paintPlayers();
   try {
     if (!a.src) throw Error('No preview available');

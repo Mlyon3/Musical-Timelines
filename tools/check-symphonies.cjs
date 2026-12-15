@@ -5,9 +5,9 @@ const app=fs.readFileSync('site/app.js','utf8');
 vm.runInThisContext("const totalPairs=n=>n*(n-1)/2;const state={familiarity:{},definitions:[]};const libCatalog=window.CATALOG_LIB;"+app.slice(app.indexOf('function validBuild'),app.indexOf('const firstVisit'))+app.slice(app.indexOf('const ENSEMBLES'),app.indexOf('function buildAndPlay')));
 const cfg={ensembles:['symphony'],composers:CATALOG_LIB.composers.map(c=>c.id),size:6,moments:false};
 const pool=builderPool(cfg);
-assert.equal(pool.length,47);
-assert.equal(new Set(pool.map(w=>w.year)).size,38);
-assert.equal(builderPool({...cfg,ensembles:['orchestral']}).length,69);
+assert.equal(pool.length,61);
+assert.equal(new Set(pool.map(w=>w.year)).size,49);
+assert.equal(builderPool({...cfg,ensembles:['orchestral']}).length,83);
 assert.throws(()=>buildDefinition({...cfg,size:10,composers:['beethoven']}));
 const cats={'library-1':CATALOG_LIB};
 for(const size of [6,10]) for(let i=0;i<500;i++){
@@ -53,7 +53,7 @@ assert.equal(yearRange(builderPool(DEFAULT_BUILD)), '87 years · 1800–1887');
 assert.equal(DEFAULT_BUILD.moments, false);
 assert.equal(validBuild({...cfg, moments: undefined}).moments, false);
 assert.equal(validBuild({...cfg, moments: true}).moments, true);
-assert.equal(yearRange(pool),'127 years · 1782–1909');
+assert.equal(yearRange(pool),'161 years · 1782–1943');
 assert.equal(validBuild({...cfg,span:99}).span,0);
 assert.equal(validBuild({...cfg,span:10}).span,10);
 const boundary = [1800,1801,1803,1806,1808,1810,1899].map(year=>({year}));
@@ -127,7 +127,7 @@ console.log('Composer filters and selection summaries passed.');
 // Draw once per work, reuse on replay, rotate only for a new definition.
 {
   const variants=CATALOG_LIB.excerpts.filter(e=>e.alternate);
-  assert.equal(variants.length,11);
+  assert.equal(variants.length,14);
   for(const alt of variants){
     const w=pool.find(w=>w.id===alt.workId);
     const primary=excerptFor(w);
@@ -163,11 +163,12 @@ console.log('Composer filters and selection summaries passed.');
     assert.ok(row.story && row.chapter && row.source.startsWith('https://'));
     const active=pool.find(w=>w.id===row.id);
     assert.equal(Boolean(active),Boolean(row.recording));
-    if (active) assert.equal(excerptFor(active).audioPath,row.recording.audioPath);
+    if (active && row.recording.appleId) assert.equal(excerptFor(active).appleId,row.recording.appleId);
+    else if (active) assert.equal(excerptFor(active).audioPath,row.recording.audioPath);
   }
   const years=profiles.filter(w=>w.year>=1916 && w.year<=1924);
   assert.equal(years.length,6);
   assert.equal(spanWindows(years,cfg,10).length,1);
   assert.throws(()=>buildDefinition({manual:true,picks:['mozart-symphony-39','mozart-symphony-40',...handpicked.picks.slice(0,4)]}),/different years/);
-  console.log('Repertoire coverage, inactive profiles and shared Mozart year passed.');
+  console.log('Repertoire coverage, recordings and shared Mozart year passed.');
 }
