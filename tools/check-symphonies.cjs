@@ -50,6 +50,9 @@ assert.deepEqual(decodeSet(encodeSet(legacy),cats).initialOrder,legacy.initialOr
 console.log('Manual sets, year collisions, replay pairs and retired works passed.');
 
 assert.equal(yearRange(builderPool(DEFAULT_BUILD)), '87 years · 1800–1887');
+assert.equal(DEFAULT_BUILD.moments, false);
+assert.equal(validBuild({...cfg, moments: undefined}).moments, false);
+assert.equal(validBuild({...cfg, moments: true}).moments, true);
 assert.equal(yearRange(pool),'127 years · 1782–1909');
 assert.equal(validBuild({...cfg,span:99}).span,0);
 assert.equal(validBuild({...cfg,span:10}).span,10);

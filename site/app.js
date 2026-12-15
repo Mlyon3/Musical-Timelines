@@ -35,7 +35,7 @@ function validBuild(b) {
   const comps = Array.isArray(b.composers) ? b.composers.filter(x => libCatalog.composers.some(c => c.id === x)) : [];
   const picks = Array.isArray(b.picks) ? [...new Set(b.picks.filter(id =>
     libCatalog.works.some(w => w.id === id && !w.retired && w.kind !== 'event')))].slice(0,6) : [];
-  return { picks, span: [10,15,30].includes(b.span) ? b.span : 0, manual: b.manual === true, ensembles: ens, composers: comps, size: b.size === 10 ? 10 : 6, moments: b.moments !== false };
+  return { picks, span: [10,15,30].includes(b.span) ? b.span : 0, manual: b.manual === true, ensembles: ens, composers: comps, size: b.size === 10 ? 10 : 6, moments: b.moments === true };
 }
 const firstVisit = !state.definitions.length;
 function persist() {
@@ -659,7 +659,7 @@ function openStats() {
 /* ---------- set builder ---------- */
 const cap = s => String(s).charAt(0).toUpperCase() + String(s).slice(1);
 const ENSEMBLES = [['chamber', 'Chamber music'], ['piano', 'Solo piano'], ['orchestral', 'Orchestral'], ['symphony', 'Symphonies']];
-const DEFAULT_BUILD = { span: 0, ensembles: ['orchestral'], composers: ['beethoven', 'brahms'], size: 6, moments: true };
+const DEFAULT_BUILD = { span: 0, ensembles: ['orchestral'], composers: ['beethoven', 'brahms'], size: 6, moments: false };
 let draft = null;
 const libWorks = () => libCatalog.works.filter(w => w.kind !== 'event' && !w.retired);
 const libEvents = () => libCatalog.works.filter(w => w.kind === 'event');
