@@ -33,7 +33,9 @@ The basic Python server serves the root page. Use /?mode=build locally for initi
 
 ## Symphony expansion
 
-`tools/symphonies.json` and `tools/chamber.json` have pinned Apple track IDs and separate historical sources. Run `python3 tools/add_symphonies.py --refresh` for US and Japanese lookup, or omit the flag for an offline catalog merge. Preview audio streams directly from Apple. The first 25 seconds of Apple's chosen preview play in each round. No preview audio is stored in the repo. `python3 tools/check_japan.py` confirms every recording plays in the Japan store; Netlify runs it, with the other checks, on every build.
+`tools/symphonies.json` and `tools/chamber.json` have pinned Apple track IDs and separate historical sources. Run `python3 tools/add_symphonies.py --refresh` to look up preview links when active recordings change, or omit the flag for an offline catalog merge. Preview audio streams directly from Apple. The first 25 seconds of Apple's chosen preview play in each round. No preview audio is stored in the repo. After changing recordings, run `python3 tools/check_japan.py --record` and commit the verified list with the catalog. Netlify skips Apple requests when the active Apple track assignments match that list. Story and interface changes stay offline.
+
+A separate Codex task on the owner’s device checks the live catalog on the first of each month. Run `python3 tools/check_japan.py --force` for an immediate audit without changing files.
 
 The old Beethoven Ninth Adagio has been replaced by the same work's scherzo in Daily and Practice, including earlier links. The work year, ID, and order stay the same. Composer guesses are optional, local to each attempt and independent of the shared pair score.
 

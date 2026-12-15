@@ -1,13 +1,5 @@
-"""Fail if any Apple Music excerpt in the game can't play in the Japan store.
-
-Run from the repo root:  python3 tools/check_japan.py
-Netlify runs it on every build, so a recording that isn't playable in Japan
-stops the deploy (the live site stays as it was; failed deploys cost no credits).
-
-Retired works are skipped: they only resolve old links and never appear in new rounds.
-If Apple's lookup service can't be reached, the check warns and passes, so an
-Apple outage doesn't block unrelated changes. Pass catalog paths to check other files.
-"""
+"""Check changed Apple recording lists, or audit all active tracks with --force."""
+import argparse
 import json
 import sys
 import time
@@ -23,18 +15,23 @@ def load(path):
     return json.loads(raw[raw.index('{'):raw.rindex('}') + 1])
 
 
-def apple_excerpts(paths):
-    """{appleId: [label, ...]} for every active Apple excerpt."""
-    found = {}
-    for path in paths:
-        cat = load(path)
-        works = {w['id']: w for w in cat['works']}
+VERIFIED = ROOT / 'tools/japan_verified.json'
+
+
+def inventory(library=None, paths=None):
+    """Only active Apple assignments matter. Story edits and URL refreshes do not."""
+    result = {}
+    for name in paths or DEFAULT:
+        cat = library if library is not None and name == 'site/catalog-library.js' else load(ROOT / name if not paths else name)
+        retired = {w['id'] for w in cat['works'] if w.get('retired')}
         for e in cat['excerpts']:
-            w = works.get(e['workId'], {})
-            if e.get('provider') != 'apple' or w.get('retired'):
-                continue
-            found.setdefault(int(e['appleId']), []).append(f"{e['workId']} ({Path(path).name})")
-    return found
+            if e.get('provider') == 'apple' and e['workId'] not in retired:
+                result[f"{name}/{e['workId']}/{e['id']}"] = int(e['appleId'])
+    return result
+
+
+def verified(current):
+    return VERIFIED.exists() and json.loads(VERIFIED.read_text()) == current
 
 
 def playable_in(country, ids):
@@ -56,13 +53,25 @@ def playable_in(country, ids):
 
 
 def main():
-    paths = sys.argv[1:] or [ROOT / p for p in DEFAULT]
-    excerpts = apple_excerpts(paths)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--force', action='store_true', help='audit even if unchanged')
+    parser.add_argument('--record', action='store_true', help='save the verified list after a successful check')
+    parser.add_argument('paths', nargs='*')
+    args = parser.parse_args()
+    if args.record and args.paths:
+        parser.error('Only the full project catalog can be recorded.')
+    current = inventory(paths=args.paths)
+    if not args.paths and not args.force and verified(current):
+        print('Japan lookup skipped: active recordings unchanged.')
+        return 0
+    excerpts = {}
+    for label, tid in current.items():
+        excerpts.setdefault(tid, []).append(label)
     try:
         ok = playable_in('JP', excerpts)
     except (OSError, ValueError) as err:
-        print(f'WARNING: could not reach Apple to check Japan availability ({err}); skipping.')
-        return 0
+        print(f'Could not verify Japan availability ({err}). Retry when Apple is reachable.')
+        return 1
     missing = {tid: labels for tid, labels in excerpts.items() if tid not in ok}
     if missing:
         print(f'FAIL: {len(missing)} of {len(excerpts)} Apple recordings have no preview in the Japan store:')
@@ -70,6 +79,8 @@ def main():
             print(f'  {tid}: {", ".join(labels)}')
         print('Swap in a recording that plays in Japan (see AGENTS.md) before deploying.')
         return 1
+    if args.record:
+        VERIFIED.write_text(json.dumps(current, indent=2, sort_keys=True) + '\n')
     print(f'Japan check passed: all {len(excerpts)} active Apple recordings play in the Japan store.')
     return 0
 

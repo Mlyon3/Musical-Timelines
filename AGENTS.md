@@ -21,7 +21,7 @@ A free, friendly web game: listen to short anonymous excerpts of classical music
 
 ## Hard rules
 
-1. **Every Apple recording must play in the Japan store.** `tools/check_japan.py` enforces this, and a failure stops the Netlify deploy. When choosing recordings, search the JP store first; the tools already do (`tools/find_apple.py`).
+1. **Every Apple recording must play in the Japan store.** `tools/check_japan.py` enforces this, when active recordings change, and a failure stops the Netlify deploy. When choosing recordings, search the JP store first; the tools already do (`tools/find_apple.py`).
 2. **No two cards in a set share a year.** Different works from the same year can both be in the library.
 3. **Never break links people have already sent.** Share links encode the catalog version and excerpt ids (`id@version`).
    - Don't rename or remove work or excerpt ids. Retire a work with `retired: true` instead of deleting it.
@@ -45,12 +45,16 @@ A free, friendly web game: listen to short anonymous excerpts of classical music
 ## Checks (run before saying something is done)
 
 ```bash
-python3 tools/add_symphonies.py --refresh   # merge additions and refresh preview links
+python3 tools/add_symphonies.py --refresh   # merge additions, refresh only for changed recordings
 node tools/check-symphonies.cjs             # catalog, builder, share links, saved games
-python3 tools/check_japan.py                # every recording plays in Japan
+python3 tools/check_japan.py --record       # verify changed recordings and save the verified list
 ```
 
-Netlify runs all three on every build. To try the site locally, run `python3 -m http.server 8765 --directory site` and open http://localhost:8765. Use `/?mode=build` locally, because `/build` needs Netlify's rewrite.
+UI, scoring, styling, story and history edits require no Apple requests. Both lookup steps compare active Apple recording assignments with `tools/japan_verified.json`. For new repertoire, swaps, retirements or reactivations, run the commands in order and commit the generated list with the catalog after verification. Never edit the list by hand. If Apple cannot be reached, retry before claiming verification.
+
+Netlify runs the same commands without `--record`. An unverified recording change triggers the full check. A separate monthly Codex task on the owner’s device checks the live catalog with `python3 tools/check_japan.py --force`, without a deployment.
+
+To try the site locally, run `python3 -m http.server 8765 --directory site` and open http://localhost:8765. Use `/?mode=build` locally, because `/build` needs Netlify's rewrite.
 
 ## Workflow and Netlify credits
 
