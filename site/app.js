@@ -404,7 +404,6 @@ function render() {
         '<span class="pos" aria-hidden="true">' + String(i + 1).padStart(2, '0') + '</span>' +
         '<span class="badge' + (heard ? ' heard' : '') + '" data-badge="' + esc(id) + '" title="' + (heard ? 'Heard' : 'Not heard yet') + '">' + L + '</span>' +
         '<div class="desc"><h2>' + esc(label) + '</h2><p>' + esc(e.subtitle) + '</p>' +
-        (e.provider === 'apple' ? '<small class="credits source-note">Preview from Apple Music · Provided courtesy of iTunes</small>' : '') +
         '</div>' + playBtn(id, label) + '</div>' +
         '<div class="tools">' +
         '<button data-move="' + esc(id) + '" data-at="' + (i - 1) + '"' + (i === 0 ? ' disabled' : '') + ' aria-label="Move excerpt ' + L + ' earlier">↑ Earlier</button>' +

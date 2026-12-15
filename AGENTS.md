@@ -15,7 +15,7 @@ A free, friendly web game: listen to short anonymous excerpts of classical music
 
 ## Decisions already made
 
-- **Apple Music previews are fine for this project.** The owner has considered Apple's terms and accepts them for a small, free game. Keep the attribution: "Preview from Apple Music" on cards, and performer, album and "Listen on Apple Music" links after the reveal. Stream previews from Apple; never download or rehost audio. Don't add gating, "educational editions" or warnings about this.
+- **Apple Music previews are fine for this project.** The owner has considered Apple's terms and accepts them for a small, free game. Keep the attribution after the reveal: performer, album and "Listen on Apple Music" links on each card, plus the "courtesy of iTunes" line under the list. The owner chose not to label cards during play. Stream previews from Apple; never download or rehost audio. Don't add gating, "educational editions" or warnings about this.
 - **Language:** the interface is in English. Historical moments from Japan also show their Japanese title and one-line summary.
 - **No accounts, logins, leaderboards or tracking** for now.
 
