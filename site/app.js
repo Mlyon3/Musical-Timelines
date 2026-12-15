@@ -783,6 +783,9 @@ function renderBuilder() {
   const available = availableComposers(draft.ensembles);
   const selected = available.filter(c => draft.composers.includes(c.id));
   $('composer-summary').textContent = composerSummary(available, selected);
+  $('show-composers').textContent = selected.length === available.length
+    ? 'Change composers' : 'Show all ' + available.length + ' composers';
+  $('composer-picker').hidden = !available.length;
   $('all-composers').disabled = selected.length === available.length;
   $('clear-composers').disabled = !selected.length;
   $('b-composers').innerHTML = available.map(c => chip('composers', c.id, c.name, draft.composers.includes(c.id))).join('');
