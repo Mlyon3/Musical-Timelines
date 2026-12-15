@@ -91,3 +91,15 @@ assert.equal(paused.guessOn,false);
 assert.deepEqual(paused.guesses,attempt.guesses);
 assert.equal(freshGame(ids).guessOn,true);
 console.log('New round defaults, legacy saves and per-round opt-out passed.');
+
+for (const ensembles of [[], ['piano'], ['symphony'], ['chamber','piano'], ['orchestral']]) {
+  const available = availableComposers(ensembles);
+  const expected = new Set(builderPool({...cfg, ensembles}).map(w => w.composerId));
+  assert.deepEqual(new Set(available.map(c => c.id)), expected);
+  if (!available.length) continue;
+  assert.equal(composerSummary(available, []), 'Choose composers');
+  assert.equal(composerSummary(available, available), 'All ' + available.length + ' composers');
+  assert.equal(composerSummary(available, available.slice(0, 1)), available[0].name);
+  assert.match(composerSummary(available, available.slice(0, 4)), /and 1 more$/);
+}
+console.log('Composer filters and selection summaries passed.');

@@ -666,6 +666,19 @@ const excerptFor = w => libCatalog.excerpts.find(e => e.workId === w.id);
 function builderPool(cfg) {
   return libWorks().filter(w => (cfg.ensembles.includes(w.ensemble) || (w.genre === 'symphony' && cfg.ensembles.includes('symphony'))) && cfg.composers.includes(w.composerId) && excerptFor(w));
 }
+function availableComposers(ensembles) {
+  const composers = libCatalog.composers;
+  const pool = builderPool({ ensembles, composers: composers.map(c => c.id) });
+  const ids = new Set(pool.map(w => w.composerId));
+  return composers.filter(c => ids.has(c.id)).sort((a,b) => a.name.localeCompare(b.name));
+}
+function composerSummary(available, selected) {
+  if (!available.length) return 'Choose a type of music first';
+  if (!selected.length) return 'Choose composers';
+  if (selected.length === available.length) return 'All ' + available.length + ' composers';
+  const names = selected.slice(0, 3).map(c => c.name).join(', ');
+  return selected.length > 3 ? names + ' and ' + (selected.length - 3) + ' more' : names;
+}
 const BUILD_PATH = /^\/build\/?$/;
 function showView(v) {
   // Keep the address bar in step with the view, so reloading (or reopening the tab) lands back here.
@@ -680,6 +693,7 @@ function openBuilder() {
   draft = JSON.parse(JSON.stringify(extras.builder || DEFAULT_BUILD));
   draft.picks ||= [];
   draft.manual = false;
+  $('composer-picker').open = false;
   draft.span ||= 0;
   $('advanced').open = false;
   $('work-query').value = '';
@@ -765,15 +779,20 @@ function renderBuilder() {
   }).join('');
   $('span-hint').textContent = choices.slice(1).some(a => !a.length) && ok ?
     'For shorter spans, try more composers or fewer cards.' : '';
-  $('all-composers').textContent = draft.composers.length === libCatalog.composers.length ? 'Clear all' : 'Select all';
+  const available = availableComposers(draft.ensembles);
+  const selected = available.filter(c => draft.composers.includes(c.id));
+  $('composer-summary').textContent = composerSummary(available, selected);
+  $('all-composers').disabled = selected.length === available.length;
+  $('clear-composers').disabled = !selected.length;
+  $('b-composers').innerHTML = available.map(c => chip('composers', c.id, c.name, draft.composers.includes(c.id))).join('');
   const momentsN = draft.size >= 10 ? 2 : 1;
   $('b-ensembles').innerHTML = ENSEMBLES.map(([v, l]) => chip('ensembles', v, l, draft.ensembles.includes(v))).join('');
-  $('b-composers').innerHTML = [...libCatalog.composers].sort((a,b) => a.name.localeCompare(b.name)).map(c => chip('composers', c.id, c.name, draft.composers.includes(c.id))).join('');
   $('b-size').innerHTML = [6, 10].map(n => chip('size', n, n + ' works', draft.size === n)).join('');
   $('b-moments').innerHTML = chip('moments', 'on', 'Include ' + momentsN + ' historical moment' + (momentsN > 1 ? 's' : ''), draft.moments);
   $('b-status').className = 'b-status' + (ok ? '' : ' warn');
-  $('b-status').textContent = !draft.ensembles.length || !draft.composers.length
-    ? 'Pick at least one type of music and one composer.'
+  $('b-status').textContent = !draft.ensembles.length
+    ? 'Choose a type of music to see the composers.'
+    : !selected.length ? 'Choose a composer for this music.'
     : years < draft.size ? 'Only ' + years + ' distinct years available. Choose more music for a ' + draft.size + '-work set.'
     : !ok ? 'No complete set fits within ' + draft.span + ' years. Widen the span or change your selections.'
     : (draft.span ? 'Eligible music · ' : '') + eligible.length + ' works spanning ' + yearRange(eligible);
@@ -787,10 +806,18 @@ function renderBuilder() {
     const g = b.dataset.group, v = b.dataset.value;
     if (g === 'size' || g === 'span') draft[g] = Number(v);
     else if (g === 'moments') draft.moments = !draft.moments;
+    else if (g === 'composers') {
+      const ids = selected.map(c => c.id);
+      draft.composers = ids.includes(v) ? ids.filter(id => id !== v) : [...ids, v];
+    }
     else if (g === 'ensembles' && ['orchestral', 'symphony'].includes(v) && !draft.ensembles.includes(v)) {
       draft.ensembles = [...draft.ensembles.filter(x => !['orchestral', 'symphony'].includes(x)), v];
     }
     else draft[g] = draft[g].includes(v) ? draft[g].filter(x => x !== v) : [...draft[g], v];
+    if (g === 'ensembles' && draft.ensembles.length &&
+        !availableComposers(draft.ensembles).some(c => draft.composers.includes(c.id))) {
+      $('composer-picker').open = true;
+    }
     renderBuilder();
     document.querySelector('#random-filters [data-group="' + g + '"][data-value="' + v + '"]')?.focus({preventScroll:true});
   });
@@ -886,7 +913,12 @@ $('tab-daily').onclick = goDaily;
 $('tab-practice').onclick = goPractice;
 $('tab-build').onclick = openBuilder;
 $('all-composers').onclick = () => {
-  draft.composers = draft.composers.length === libCatalog.composers.length ? [] : libCatalog.composers.map(c => c.id);
+  // Keep “all” selected if the player switches to another type of music.
+  draft.composers = libCatalog.composers.map(c => c.id);
+  renderBuilder();
+};
+$('clear-composers').onclick = () => {
+  draft.composers = [];
   renderBuilder();
 };
 $('manual-mode').onclick = () => {
