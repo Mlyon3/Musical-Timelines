@@ -91,3 +91,21 @@ assert.equal(paused.guessOn,false);
 assert.deepEqual(paused.guesses,attempt.guesses);
 assert.equal(freshGame(ids).guessOn,true);
 console.log('New round defaults, legacy saves and per-round opt-out passed.');
+
+// One card can shift every position without disturbing the other five.
+{
+  const correct = [...'ABCDEF'];
+  assert.deepEqual(scoreOrder([...'FABCDE'], correct),
+    { sequence: 5, moves: 1, pairs: 10, total: 15, exact: 0 });
+  for (const [order, sequence, pairs] of [
+    ['ABCDEF', 6, 15], ['ABDCEF', 5, 14], ['BACDFE', 4, 13],
+    ['FEDCBA', 1, 0], ['GABCDEF', 6, 15], ['ABCDEFGHIJK', 11, 55],
+  ]) {
+    const score = scoreOrder([...order], [...order].sort());
+    assert.equal(score.sequence, sequence);
+    assert.equal(score.moves, order.length - sequence);
+    assert.equal(score.pairs, pairs);
+  }
+  assert.throws(() => scoreOrder([...'ABCDEE'], correct));
+  console.log('Timeline sequences, moves and pair scores passed.');
+}

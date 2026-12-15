@@ -12,12 +12,25 @@ function moveCard(order, id, target) {
 function scoreOrder(order, correct) {
     if (!validOrder(order, correct))
         throw new Error('Invalid puzzle order');
+    const ranks = order.map(id => correct.indexOf(id));
+    // Longest increasing subsequence ending at each card. These cards can
+    // stay in place relative to each other while every other card moves once.
+    const lengths = ranks.map(() => 1);
     let pairs = 0;
-    for (let i = 0; i < order.length; i++)
-        for (let j = i + 1; j < order.length; j++)
-            if (correct.indexOf(order[i]) < correct.indexOf(order[j]))
+    for (let j = 0; j < ranks.length; j++) {
+        for (let i = 0; i < j; i++) {
+            if (ranks[i] < ranks[j]) {
                 pairs++;
-    return { pairs, total: correct.length * (correct.length - 1) / 2, exact: order.filter((id, i) => id === correct[i]).length };
+                lengths[j] = Math.max(lengths[j], lengths[i] + 1);
+            }
+        }
+    }
+    const sequence = Math.max(0, ...lengths);
+    return {
+        sequence, moves: order.length - sequence,
+        pairs, total: correct.length * (correct.length - 1) / 2,
+        exact: ranks.filter((rank, i) => rank === i).length,
+    };
 }
 
 function freshGame(initialOrder) {

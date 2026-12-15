@@ -239,7 +239,6 @@ function verdictFor(g, correct, id) {
   const diff = Math.abs(g.order.indexOf(id) - correct.indexOf(id));
   return { diff, guess: g.order.indexOf(id) + 1 };
 }
-function square(diff) { return diff === 0 ? '🟩' : diff === 1 ? '🟨' : '⬜'; }
 function composerPicker(id, letter, options, selected) {
   return '<select class="composer-pick" aria-label="Composer for excerpt ' + letter + '" data-guess="' + esc(id) + '">' +
     '<option value="">Guess the composer…</option>' +
@@ -328,7 +327,7 @@ function render() {
   if (ch && !g.submitted) {
     $('challenge').hidden = false;
     $('challenge').innerHTML = '<b>' + esc(ch.from || 'A friend') + '</b> ' + (Number.isInteger(ch.score) ? 'challenged you to this set' : 'sent you this set — enjoy the listening!') +
-      (Number.isInteger(ch.score) ? ' and scored <b>' + ch.score + '/' + total + '</b>. Can you beat it?' : '');
+      (Number.isInteger(ch.score) ? ' and scored <b>' + ch.score + '/' + total + ' pairs</b>. Can you beat it?' : '');
   } else $('challenge').hidden = true;
 
   paintProgress();
@@ -339,15 +338,14 @@ function render() {
     const r = scoreOrder(g.order, correct);
     const first = extras.results[d.id];
     const named = music.filter(e => g.guesses?.[e.id] === workOf(e).composerId).length;
-    const misplaced = correct.filter((id,i) => g.order[i] !== id);
-    const near = misplaced.filter(id => verdictFor(g, correct, id).diff === 1).length;
-    const summary = r.exact === n ? 'All ' + n + ' in the right order' :
-      misplaced.length === 2 ? 'You swapped ' + misplaced.map(id => letter(d,id)).join(' and ') :
-      near ? (near + r.exact) + ' of ' + n + ' within one place' :
-      r.pairs + ' of ' + total + ' pairs in order';
-    const detail = [r.exact + ' exact', near ? near + ' off by one' : '',
-      near || misplaced.length === 2 || r.exact === n ? r.pairs + ' of ' + total + ' pairs in order' : '']
-      .filter(Boolean).join(' · ');
+    const attempted = music.filter(e => g.guesses?.[e.id]).length;
+    const recognition = named === music.length ? 'You recognised the composer of every piece!' :
+      attempted === 1 ? 'You got the composer right!' :
+      'You got ' + named + ' of ' + attempted + ' composer guesses right.';
+    const unit = moments ? 'cards' : 'pieces';
+    const summary = !r.moves ? 'All ' + n + ' ' + unit + ' in the right order!' :
+      r.sequence + ' of ' + n + ' ' + unit + ' in the right sequence';
+    const moves = r.moves === 1 ? 'Just one move away!' : r.moves + ' moves away.';
     let vs = '';
     if (ch && Number.isInteger(ch.score)) {
       const mine = first ? first.pairs : r.pairs, who = esc(ch.from || 'your friend');
@@ -356,20 +354,24 @@ function render() {
     sc.hidden = false;
     sc.innerHTML =
       '<p class="kicker">Your timeline</p><div class="rating">' +
-      summary + '</div><p class="sub">' + detail +
-      (first && first.pairs !== r.pairs ? ' · First try ' + first.pairs + '/' + total : '') + '</p>' +
+      summary + '</div>' +
+      (r.moves ? '<p class="moves">' + moves + '</p>' : '') +
+      (guessing && named ? '<p class="identified">✓ ' + recognition + '</p>' : '') +
+      '<details class="pair-score"><summary>' + r.pairs + ' of ' + total + ' pairs in order' +
+      (first && first.pairs !== r.pairs ? ' · First try ' + first.pairs + '/' + total : '') + '</summary>' +
+      '<p>Pick any two cards, even if they’re far apart. Did you put the earlier one first? ' +
+      'That’s one point. We check every possible pair for sharing and stats.</p></details>' + vs +
       '<p class="sub actual-span">This round · ' + yearRange(es.map(workOf)) + '</p>' +
-      (guessing && music.some(e => g.guesses?.[e.id]) ? '<p class="identified">' + named + ' of ' + music.length + ' composer guesses correct</p>' : '') + vs +
       '<div class="chronology"><div class="chron-head"><span>Earliest to latest</span><span>Your placement</span></div>' +
       correct.map((id, i) => {
-        const e = byId.get(id), w = workOf(e), delta = g.order.indexOf(id) - i, dist = Math.abs(delta);
-        const status = !dist ? '✓ Exact' : dist + (dist === 1 ? ' place' : ' places') + (delta < 0 ? ' early' : ' late');
+        const e = byId.get(id), w = workOf(e), position = g.order.indexOf(id), exact = position === i;
+        const status = exact ? '✓ Exact' : ordinal(position + 1);
         const who = isEvent(e) ? 'History' : composerOf(w.composerId).name;
         const guess = guessing && !isEvent(e) && options.find(c => c.id === g.guesses?.[id]);
         return '<div class="chron-item"><span class="chron-date">' + w.year + '<small>' + letter(d,id) + '</small></span>' +
           '<div class="chron-work"><b>' + esc(who) + '</b><span>' + esc(w.title) + '</span>' +
           (guess ? (guess.id === w.composerId ? '<small class="right">✓ Identified</small>' : '<small>You chose ' + esc(guess.name) + '</small>') : '') +
-          '</div><span class="placement ' + (!dist ? 'right' : dist === 1 ? 'close' : '') + '">' + status + '</span>' +
+          '</div><span class="placement ' + (exact ? 'right' : '') + '">' + status + '</span>' +
           (isEvent(e) ? '<span></span>' : playBtn(id, who + ' · ' + w.title)) + '</div>';
       }).join('') + '</div>' +
       comparison(d, g, correct, byId) +
@@ -415,7 +417,7 @@ function render() {
     const v = verdictFor(g, correct, id);
     const grade = v.diff === 0 ? 'exact' : v.diff === 1 ? 'near' : 'far';
     const vtxt = v.diff === 0 ? '✓ Spot on — you had it ' + ordinal(v.guess)
-      : 'You had it ' + ordinal(v.guess) + ' — ' + v.diff + (v.diff === 1 ? ' place' : ' places') + ' off';
+      : 'You had it ' + ordinal(v.guess);
     if (ev) {
       return '<li class="card result event ' + grade + '" data-id="' + esc(id) + '"><div class="cardtop">' +
         '<span class="pos">' + w.year + '</span>' +
@@ -584,8 +586,7 @@ function reveal() {
   const r = scoreOrder(g.order, correct);
   if (!extras.results[active.id]) {
     extras.results[active.id] = {
-      pairs: r.pairs, exact: r.exact, total: r.total, n: correct.length, at: Date.now(), day: dayOf(active),
-      squares: correct.map(id => square(verdictFor(g, correct, id).diff)).join(''),
+      sequence: r.sequence, pairs: r.pairs, exact: r.exact, total: r.total, n: correct.length, at: Date.now(), day: dayOf(active),
     };
   }
   save({ ...g, submitted: true });
@@ -609,7 +610,7 @@ function shareText(withScore) {
   const lines = [title];
   if (day) lines.push(modeName(d.mode) === 'Mixed' ? 'Beethoven & Brahms' : composerOf(d.mode.composerId).name);
   const m = musicIds(d).length, k = d.initialOrder.length - m;
-  if (withScore && r) lines.push(r.squares, r.pairs + '/' + (r.total || 15) + ' · ' + r.exact + '/' + (r.n || 6) + ' exact', 'Can you beat me?');
+  if (withScore && r) lines.push((r.sequence ? r.sequence + '/' + r.n + ' in sequence · ' : '') + r.pairs + '/' + (r.total || 15) + ' pairs', 'Can you beat me?');
   else lines.push('I thought you might enjoy this one 🎧 ' + cap(NUMBER_WORDS[m] || m) + ' short excerpts' + (k ? ' and ' + NUMBER_WORDS[k] + ' historical moment' + (k > 1 ? 's' : '') : '') + ' to put in the order they happened. No pressure, just for fun!');
   lines.push(setUrl(d, withScore));
   return lines.join('\n');
@@ -648,7 +649,7 @@ function openStats() {
   const buckets = [['100%', r => pct(r) === 1], ['85–99%', r => pct(r) >= 0.85 && pct(r) < 1], ['66–84%', r => pct(r) >= 0.66 && pct(r) < 0.85], ['46–65%', r => pct(r) >= 0.46 && pct(r) < 0.66], ['0–45%', r => pct(r) < 0.46]];
   const counts = buckets.map(([, f]) => rs.filter(f).length), max = Math.max(1, ...counts);
   $('stats-body').innerHTML =
-    '<div class="stat-grid"><div><b>' + played + '</b><span>Sets played</span></div><div><b>' + avg + '</b><span>Avg score</span></div>' +
+    '<div class="stat-grid"><div><b>' + played + '</b><span>Sets played</span></div><div><b>' + avg + '</b><span>Avg pair score</span></div>' +
     '<div><b>' + cur + '</b><span>Daily streak</span></div><div><b>' + best + '</b><span>Best streak</span></div></div>' +
     '<p class="sub">' + perfect + ' perfect set' + (perfect === 1 ? '' : 's') + ' · first-try scores only</p>' +
     '<div class="dist">' + buckets.map(([l], i) => '<div><span>' + l + '</span><i style="width:' + (counts[i] / max * 75) + '%"></i>' + counts[i] + '</div>').join('') + '</div>';
